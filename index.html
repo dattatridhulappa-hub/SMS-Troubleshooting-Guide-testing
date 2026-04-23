@@ -1,0 +1,2625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMS Troubleshooting Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f4f8; min-height: 100vh; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white; padding: 28px 32px; display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .header-icon { font-size: 2.2rem; }
+  .step-view .branch-btn .b-icon { display: none; }
+  .step-view .step-num { font-size: 0.9rem; }
+  .header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.3px; }
+  .header p  { font-size: 0.85rem; opacity: 0.75; margin-top: 3px; }
+
+  /* ── Layout ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  /* ── Breadcrumb ── */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: white; border-radius: 10px; padding: 12px 18px;
+    margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    font-size: 0.82rem; color: #64748b;
+  }
+  .breadcrumb span { color: #94a3b8; }
+  .breadcrumb .crumb {
+    color: #3b82f6; cursor: pointer; font-weight: 500;
+    padding: 2px 8px; border-radius: 5px; transition: background 0.15s;
+  }
+  .breadcrumb .crumb:hover { background: #eff6ff; }
+  .breadcrumb .current { color: #1e293b; font-weight: 600; }
+
+  /* ── Cards ── */
+  .card {
+    background: white; border-radius: 14px; padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 20px;
+  }
+  .card h2 { font-size: 1.15rem; color: #1e293b; margin-bottom: 6px; }
+  .card .subtitle { font-size: 0.85rem; color: #64748b; margin-bottom: 20px; }
+
+  /* ── Category Grid ── */
+  .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .cat-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 22px 14px; border: 2px solid #e2e8f0; border-radius: 12px;
+    background: white; cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .cat-btn:hover { border-color: #3b82f6; background: #eff6ff; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59,130,246,0.15); }
+  .cat-btn .icon { font-size: 2rem; }
+  .cat-btn .label { font-size: 0.88rem; font-weight: 600; color: #1e293b; }
+  .cat-btn .desc  { font-size: 0.75rem; color: #64748b; }
+
+  /* ── Step View ── */
+  .step-view { display: none; }
+  .step-view.active { display: block; }
+
+  /* ── Progress Bar ── */
+  .progress-bar { background: #e2e8f0; border-radius: 99px; height: 6px; margin-bottom: 24px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); border-radius: 99px; transition: width 0.4s ease; }
+
+  /* ── Step Card ── */
+  .step-card {
+    background: white; border-radius: 14px; padding: 26px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 16px;
+  }
+  .step-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+  .step-num {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white; border-radius: 50%; width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem; flex-shrink: 0; margin-top: 2px;
+  }
+  .step-title { font-size: 1.05rem; font-weight: 700; color: #1e293b; }
+  .step-desc  { font-size: 0.88rem; color: #475569; margin-top: 4px; line-height: 1.5; }
+
+  /* ── Article Links ── */
+  .article-links { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 4px; }
+  .art-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1;
+    border-radius: 20px; padding: 4px 11px; font-size: 0.75rem; font-weight: 500;
+    text-decoration: none; transition: all 0.15s; white-space: nowrap;
+  }
+  .art-link:hover { background: #0369a1; color: white; border-color: #0369a1; }
+  .art-link.conf { background: #f0fdf4; border-color: #86efac; color: #15803d; }
+  .art-link.conf:hover { background: #15803d; color: white; border-color: #15803d; }
+  .art-link.kb   { background: #fdf4ff; border-color: #d8b4fe; color: #7c3aed; }
+  .art-link.kb:hover { background: #7c3aed; color: white; border-color: #7c3aed; }
+  .art-link.dev  { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+  .art-link.dev:hover { background: #c2410c; color: white; border-color: #c2410c; }
+  .art-link.kib  { background: #fefce8; border-color: #fde047; color: #854d0e; }
+  .art-link.kib:hover { background: #854d0e; color: white; border-color: #854d0e; }
+
+  /* ── Branch Buttons ── */
+  .branch-group { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .branch-btn {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 10px;
+    background: white; cursor: pointer; transition: all 0.2s; text-align: left;
+  }
+  .branch-btn:hover { border-color: #3b82f6; background: #eff6ff; }
+  .branch-btn.yes  { border-color: #86efac; }
+  .branch-btn.yes:hover  { border-color: #16a34a; background: #f0fdf4; }
+  .branch-btn.no   { border-color: #fca5a5; }
+  .branch-btn.no:hover   { border-color: #dc2626; background: #fef2f2; }
+  .branch-btn.warn { border-color: #fde68a; }
+  .branch-btn.warn:hover { border-color: #d97706; background: #fffbeb; }
+  .branch-btn .b-icon { font-size: 1.3rem; }
+  .branch-btn .b-label { font-weight: 600; font-size: 0.9rem; color: #1e293b; }
+  .branch-btn .b-desc  { font-size: 0.78rem; color: #64748b; margin-top: 2px; }
+
+  /* ── Resolution Box ── */
+  .resolution {
+    border-radius: 12px; padding: 20px; margin-top: 16px;
+    border-left: 4px solid;
+  }
+  .resolution.success { background: #f0fdf4; border-color: #16a34a; }
+  .resolution.warning { background: #fffbeb; border-color: #d97706; }
+  .resolution.error   { background: #fef2f2; border-color: #dc2626; }
+  .resolution.info    { background: #eff6ff; border-color: #3b82f6; }
+  .resolution h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; }
+  .resolution.success h3 { color: #15803d; }
+  .resolution.warning h3 { color: #b45309; }
+  .resolution.error   h3 { color: #b91c1c; }
+  .resolution.info    h3 { color: #1d4ed8; }
+  .resolution p  { font-size: 0.85rem; color: #374151; line-height: 1.6; }
+  .resolution ul { font-size: 0.85rem; color: #374151; padding-left: 18px; margin-top: 6px; line-height: 1.8; }
+
+  /* ── Action Buttons ── */
+  .action-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .btn-back {
+    padding: 10px 20px; border: 2px solid #e2e8f0; border-radius: 8px;
+    background: white; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+    color: #475569; transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: #94a3b8; background: #f8fafc; }
+  .btn-restart {
+    padding: 10px 20px; border: none; border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+    transition: opacity 0.15s;
+  }
+  .btn-restart:hover { opacity: 0.88; }
+
+  /* ── Info Chips ── */
+  .info-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #f1f5f9; border-radius: 6px; padding: 4px 10px;
+    font-size: 0.78rem; color: #475569; margin: 3px 3px 3px 0;
+  }
+
+  /* ── Collapsible sub-steps ── */
+  .sub-steps { margin-top: 14px; }
+  .sub-step {
+    border-left: 3px solid #e2e8f0; padding: 10px 16px; margin-bottom: 10px;
+    border-radius: 0 8px 8px 0; background: #f8fafc;
+  }
+  .sub-step.active-sub { border-left-color: #3b82f6; background: #eff6ff; }
+  .sub-step h4 { font-size: 0.88rem; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .sub-step p  { font-size: 0.82rem; color: #475569; line-height: 1.5; }
+
+  /* ── Hidden ── */
+  .hidden { display: none !important; }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .category-grid { grid-template-columns: 1fr 1fr; }
+    .header h1 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">📱</div>
+  <div>
+    <h1>SMS Troubleshooting Guide</h1>
+    <p>Vonage API Support · Messaging Specialist | Created by Dattatri (APAC)</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb" id="breadcrumb">
+    <span class="crumb" onclick="goHome()">🏠 Home</span>
+    <span id="bc-cat" class="hidden"><span>›</span><span class="crumb" id="bc-cat-label" onclick="goCategory()"></span></span>
+    <span id="bc-step" class="hidden"><span>›</span><span class="current" id="bc-step-label"></span></span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HOME — Category Selection
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="home-view">
+    <div class="card">
+      <h2>What type of SMS issue are you troubleshooting?</h2>
+      <p class="subtitle">Select a category to begin the guided troubleshooting flow</p>
+      <div class="category-grid">
+        <div class="cat-btn" onclick="selectCategory('outbound')">
+          <div class="icon">📤</div>
+          <div class="label">Outbound SMS Not Delivered</div>
+          <div class="desc">Messages sent but not received</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('inbound')">
+          <div class="icon">📥</div>
+          <div class="label">Inbound SMS Not Received</div>
+          <div class="desc">Webhook / MO delivery issues</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('dlr')">
+          <div class="icon">🧾</div>
+          <div class="label">DLR / Delivery Receipt Issues</div>
+          <div class="desc">Missing or incorrect DLRs</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('charges')">
+          <div class="icon">💳</div>
+          <div class="label">Unexpected Charges</div>
+          <div class="desc">Charged for rejected messages</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('senderid')">
+          <div class="icon">🪪</div>
+          <div class="label">Sender ID / GSI Issues</div>
+          <div class="desc">Alpha/numeric sender registration</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('10dlc')">
+          <div class="icon">🇺🇸</div>
+          <div class="label">10DLC / TFN Issues</div>
+          <div class="desc">US A2P brand &amp; campaign</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('config')">
+          <div class="icon">⚙️</div>
+          <div class="label">Configuration &amp; SMPP</div>
+          <div class="desc">TPS, SMPP binds, capabilities</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('inquiry')">
+          <div class="icon">❓</div>
+          <div class="label">General Inquiry</div>
+          <div class="desc">How-to, pricing, encoding</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       STEP VIEW
+  ═══════════════════════════════════════════════════════════ -->
+  <div id="step-view" class="step-view">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+    <div id="step-content"></div>
+    <div class="action-row">
+      <button class="btn-back" onclick="goBack()">← Back</button>
+      <button class="btn-restart" onclick="goHome()">🏠 Start Over</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// Article link helper
+// ─────────────────────────────────────────────────────────────
+const ART = {
+  // Kibana
+  kibana_common:   ['kib','Common Kibana Use Cases','https://confluence.vonage.com/display/APISUP/Common+Kibana+search+use+cases'],
+  kibana_outbound: ['kib','Outbound SMS Kibana Log','https://nexmo.kibana.vonagenetworks.net:8443/s/workspace/app/r/s/9V2YA'],
+  kibana_inbound:  ['kib','Inbound SMS Kibana Log','https://nexmo.kibana.vonagenetworks.net:8443/s/workspace/app/r/s/H8eDl'],
+  kibana_dlr:      ['kib','DLR Kibana Log (event_hub_all-dr)','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/0pEFS'],
+  kibana_smpp_dlr: ['kib','SMPP DLR Delivery Log','https://frankfurt-cl.prod.logs.vonage.com/_dashboards/goto/63149a3b76c72b140ba5d2f85705a6a1?security_tenant=global'],
+  kibana_apigw:    ['kib','APIGW SMS Log (Frankfurt)','https://frankfurt-cl.prod.logs.vonage.com/_dashboards/goto/ed724bf415302c43f1e8474141db7555?security_tenant=global'],
+  kibana_apigw_va: ['kib','APIGW SMS Log (Virginia)','https://virginia-cl.prod.logs.vonage.com/_dashboards/goto/ee7fecf106407cb770944f4e6e6c67e3?security_tenant=global'],
+  kibana_fraud:    ['kib','Fraud Defender Rejection Log','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/FYKTq'],
+  kibana_enforcer: ['kib','Enforcer Evaluation Log','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/ciJ8h'],
+  kibana_latency:  ['kib','SMS Delivery Latency Log','https://nexmo.kibana.vonagenetworks.net:8443/s/workspace/app/r/s/xrjtX'],
+  kibana_smpp_bind:['kib','SMPP Bind Log','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/Gb7UT'],
+  kibana_10dlc:    ['kib','10DLC Search Log','https://frankfurt-cl.prod.logs.vonage.com/_dashboards/goto/d08aad142e7ab2b1fd34455a0a60fd12?security_tenant=global'],
+  kibana_callback: ['kib','SMS Callback (GNP EU)','https://gnp-eu.kibana.vonagenetworks.net:8443/app/r/s/67FqF'],
+  kibana_callback_us:['kib','SMS Callback (GNP US)','https://gnp-us.kibana.vonagenetworks.net:8443/app/r/s/wglmz'],
+  kibana_callback_ap:['kib','SMS Callback (GNP AP)','https://gnp-ap.kibana.vonagenetworks.net:8443/app/r/s/QAdkS'],
+  kibana_hub_mt:   ['kib','event_hub_all-mt','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/DyfXM'],
+  kibana_hub_dr:   ['kib','event_hub_all-dr','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/JF3tL'],
+  kibana_hub_mo:   ['kib','event_hub_all-mo','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/QJA7J'],
+  kibana_debug_mo: ['kib','debug_hub_mo-delivery','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/J9WAz'],
+  kibana_vtc:      ['kib','VTC SMS Log','https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/gWTnz'],
+  // Confluence
+  conf_sms_home:   ['conf','SMS Confluence Home','https://confluence.vonage.com/display/APISUP/SMS'],
+  conf_callsign:   ['conf','Callsign SMS Issues','https://confluence.vonage.com/display/APISUP/Callsign+SMS+issues'],
+  conf_callsign_rb:['conf','Callsign Runbooks','https://confluence.vonage.com/display/APISUP/Callsign+Runbooks'],
+  conf_uk_routing: ['conf','SMS UK Routing','https://confluence.vonage.com/display/GCN/SMS+-+UK+Routing'],
+  conf_uk_single:  ['conf','UK Single Number Troubleshooting','https://confluence.vonage.com/display/APISUP/Pilot+EMEA%3A+UK+Single+Number+SMS+Troubleshooting+via+direct+routes'],
+  conf_spam_logic: ['conf','Spam Filter Logic','https://confluence.vonage.com/display/APISUP/Checking+Rejected+SMS+Logs+due+to+Fraud+Defender+Blocking'],
+  conf_spam_lift:  ['conf','Spam Filter Lift Process','https://confluence.vonage.com/display/APISUP/Checking+Rejected+SMS+Logs+due+to+Fraud+Defender+Blocking'],
+  conf_inbound:    ['conf','Inbound SMS Guide','https://confluence.vonage.com/display/APISUP/Inbound+SMS'],
+  conf_dlr_miss:   ['conf','Troubleshooting Missing DLRs','https://confluence.vonage.com/display/APISUP/Troubleshooting+Missing+Delivery+Receipts'],
+  conf_dlr_cb_new: ['conf','SMS Callback Delivery Logs (New)','https://confluence.vonage.com/pages/viewpage.action?pageId=469861750'],
+  conf_dlr_smpp:   ['conf','How to Check DLR/MO for SMPP','https://confluence.vonage.com/display/APISUP/How+to+Check+DLR+or+MO+Delivery+for+SMPP'],
+  conf_smpp_dlr_issues:['conf','How to Work on SMPP DLR Issues','https://confluence.vonage.com/display/APISUP/How+to+work+on+SMPP+DLR+Issues'],
+  conf_smpp_dlr_hex:['conf','DLR Format Message ID is Hex','https://confluence.vonage.com/pages/viewpage.action?pageId=340067370'],
+  conf_smpp_pdu_mt:['conf','SMPP PDUs for SMS MT','https://confluence.vonage.com/pages/viewpage.action?pageId=140999522'],
+  conf_smpp_pdu_mo:['conf','SMPP PDU for SMS MO/DLR','https://confluence.vonage.com/pages/viewpage.action?pageId=140999734'],
+  conf_smpp_bind:  ['conf','SMPP Bind Troubleshooting','https://confluence.vonage.com/display/APISUP/SMPP+Troubleshooting%3A+binding+Use+Cases'],
+  conf_smpp_bind_inc:['conf','SMPP Bind Increase Requests','https://confluence.vonage.com/display/APISUP/SMPP+Bind+increase+requests'],
+  conf_smpp_enable:['conf','Enabling SMPP','https://confluence.vonage.com/display/APISUP/Enabling+SMPP'],
+  conf_smpp_tps:   ['conf','SMPP Throughput Calculation','https://confluence.vonage.com/pages/viewpage.action?pageId=192135999'],
+  conf_smpp_systype:['conf','SMPP System-Type on LVNs','https://confluence.vonage.com/pages/viewpage.action?pageId=315654516'],
+  conf_smpp_excl:  ['conf','SMPP vs HTTP Exclusivity','https://confluence.vonage.com/display/APISUP/Exclusivity+Between+SMS+HTTP+and+SMPP'],
+  conf_scts:       ['conf','SCTS Value in DLRs','https://confluence.vonage.com/display/APISUP/Scts+value+in+delivery+receipts'],
+  conf_dlr_not_en: ['conf','DLRs Dropped: dlr-not-enabled','https://confluence.vonage.com/pages/viewpage.action?pageId=343310538'],
+  conf_charges:    ['conf','Charging for Rejected MT','https://confluence.vonage.com/pages/viewpage.action?pageId=141000027'],
+  conf_dashboard:  ['conf','Common Dashboard Issues','https://confluence.vonage.com/display/APISUP/Common+Dashboard+Issues'],
+  conf_apigw:      ['conf','How to Check APIGW Log for SMS','https://confluence.vonage.com/display/APISUP/How+to+Check+APIGW+Log+for+SMS+HTTP+Requests'],
+  conf_gsi_team:   ['conf','Routing – Sender ID Team (GSI)','https://confluence.vonage.com/pages/viewpage.action?pageId=140999465'],
+  conf_gsi_process:['conf','GSI Registration Process Workflow','https://confluence.vonage.com/display/GCN/Issue+Type%3A+Sender+ID%28GSI%29+Registration+Process+Workflow'],
+  conf_gsi_gcn:    ['conf','GCN Portal – Global Sender ID','https://confluence.vonage.com/display/APICS/GCN+Portal+-+Global+Sender+ID'],
+  conf_gsi_how:    ['conf','How to Use the GCN Portal','https://confluence.vonage.com/display/APISUP/How+to+use+the+GCN+Portal'],
+  conf_gsi_form:   ['conf','How to Submit GSI Form in GCN','https://confluence.vonage.com/display/APICS/How+to+Access+and+Submit+GSI+Form+in+GCN+Portal'],
+  conf_gsi_issues: ['conf','Common Issues with GSI Tool','https://confluence.vonage.com/pages/viewpage.action?pageId=239831018'],
+  conf_gsi_prereg: ['conf','Pre-registration of Features','https://confluence.vonage.com/display/APISUP/Pre-registration+of+features+requests'],
+  conf_gsi_sms_feat:['conf','SMS Feature Pre-registration','https://confluence.vonage.com/display/APICS/SMS+Feature+pre-registration+processes'],
+  conf_aus_sid:    ['conf','Australia SenderID Registration','https://confluence.vonage.com/display/GCN/Australia+SenderID+Registration+Guidelines'],
+  conf_10dlc_rev:  ['conf','10DLC Campaign Review','https://confluence.vonage.com/display/GCN/10DLC+Campaign+Review'],
+  conf_10dlc_brand:['conf','10DLC Brand Registration Guide','https://confluence.vonage.com/display/TEL10DLC/10DLC+Brand+Registration+Guide'],
+  conf_10dlc_tput: ['conf','10DLC Throughput Guide','https://confluence.vonage.com/display/TEL10DLC/10DLC+Throughput+Guide'],
+  conf_tfn_common: ['conf','TFN Common Troubleshooting','https://confluence.vonage.com/pages/viewpage.action?pageId=559547475'],
+  conf_tps_handle: ['conf','SMS TPS Increase Requests','https://confluence.vonage.com/pages/viewpage.action?pageId=315655620'],
+  conf_vtc:        ['conf','Vonage Traffic Control (VTC)','https://confluence.vonage.com/pages/viewpage.action?pageId=382304660'],
+  conf_users_ad:   ['conf','Admin Dashboard – Users Guide','https://confluence.vonage.com/display/APISUP/Users'],
+  conf_corrupt_sms:['conf','Troubleshooting Corrupted SMS','https://confluence.vonage.com/display/APISUP/Troubleshooting+Corrupted+SMS'],
+  conf_supplier_ec:['conf','SMS Supplier Error Codes','https://confluence.vonage.com/display/APISUP/SMS+Supplier+Error+Codes'],
+  conf_uk_sids_blk:['conf','UK Generic SIDs Blocked KB','https://api.support.vonage.com/hc/en-us/articles/10866279173148-United-Kingdom-List-of-Generic-SIDs-Blocked'],
+  conf_inbound_alert:['conf','SMS Inbound Low Volume Alert','https://confluence.vonage.com/pages/viewpage.action?pageId=475332790'],
+  conf_branded_txt:['conf','Branded Text (SMS→RCS) & Kibana','https://confluence.vonage.com/pages/viewpage.action?pageId=443451043'],
+  conf_smpp_hidden:['conf','SMS Hidden Account Capabilities','https://confluence.vonage.com/display/MSG/SMS+Hidden+Account+Capabilities'],
+  // KB / Zendesk
+  kb_error_codes:  ['kb','SMS DLR Error Codes KB','https://api.support.vonage.com/hc/en-us/articles/204014733-Vonage-SMS-Delivery-Error-Codes-and-Descriptions'],
+  kb_temp_absent:  ['kb','Temporarily Absent Number KB','https://api.support.vonage.com/hc/en-us/articles/204014793-What-happens-when-you-send-a-message-to-a-Temporarily-Absent-number'],
+  kb_troubleshoot: ['kb','Troubleshooting SMS Delivery KB','https://api.support.vonage.com/hc/en-us/articles/204016013-Troubleshooting-SMS-Delivery'],
+  kb_investigate:  ['kb','How Vonage Investigates SMS Issues','https://api.support.vonage.com/hc/en-us/articles/115015859087-How-does-Vonage-investigate-SMS-delivery-problems'],
+  kb_gsi_guide:    ['kb','Global Sender ID Registration Guide','https://api.support.vonage.com/hc/en-us/articles/6791919802652-Global-Sender-ID-Registration-Guide'],
+  kb_gsi_faq:      ['kb','Global Sender ID FAQs','https://api.support.vonage.com/hc/en-us/articles/9092597969436-Global-Sender-ID-Portal-FAQs'],
+  kb_10dlc_brand:  ['kb','10DLC Brand Registration KB','https://api.support.vonage.com/hc/en-us/articles/360052940172-10DLC-Brand-registration-guide'],
+  kb_10dlc_camp:   ['kb','10DLC Campaign Registration KB','https://api.support.vonage.com/hc/en-us/articles/360053422591-10-DLC-Campaign-registration-guide'],
+  kb_10dlc_guide:  ['kb','10DLC Guide of Guides','https://api.support.vonage.com/hc/en-us/articles/7990660170908-10DLC-Guide-of-guides'],
+  kb_10dlc_dash:   ['kb','Register Campaign via Dashboard','https://api.support.vonage.com/hc/en-us/articles/8059897832604-10DLC-Register-a-campaign-via-the-dashboard'],
+  kb_tfn_verify:   ['kb','Verified Toll-Free Numbers (TFN)','https://api.support.vonage.com/hc/en-us/articles/360055483251-Verified-Toll-Free-Numbers-US-and-Canada-TFNs'],
+  kb_uk_features:  ['kb','UK SMS Features & Restrictions','https://api.support.vonage.com/hc/en-us/articles/204017783-United-Kingdom-SMS-Features-and-Restrictions'],
+  kb_india_feat:   ['kb','India SMS Features & Restrictions','https://api.support.vonage.com/hc/en-us/articles/204017423-India-SMS-Features-and-Restrictions'],
+  kb_us_feat:      ['kb','US SMS Features & Restrictions','https://api.support.vonage.com/hc/en-us/articles/204017023-US-SMS-Features-and-Restrictions'],
+  kb_dlr_multi:    ['kb','DLRs in Multi-Server Environment','https://api.support.vonage.com/hc/en-us/articles/204015643-How-to-Handle-DLRs-in-a-Multiple-Server-Environment'],
+  kb_landline:     ['kb','Can I Send SMS to Landline?','https://api.support.vonage.com/hc/en-us/articles/115002585007'],
+  // Dev docs
+  dev_sms_api:     ['dev','SMS API Docs','https://developer.vonage.com/en/messaging/sms/overview'],
+  dev_dlr_guide:   ['dev','DLR Guide (Dev Portal)','https://developer.vonage.com/en/messaging/sms/guides/delivery-receipts'],
+  dev_sms_errors:  ['dev','SMS API Error Codes (Dev)','https://developer.vonage.com/en/api/sms#errors'],
+};
+
+function al(keys) {
+  return keys.map(k => {
+    const [cls, label, url] = ART[k];
+    return `<a class="art-link ${cls}" href="${url}" target="_blank">📄 ${label}</a>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────
+let history = [];
+let currentCategory = '';
+let currentStep = '';
+
+// ─────────────────────────────────────────────────────────────
+// Navigation
+// ─────────────────────────────────────────────────────────────
+function goHome() {
+  history = [];
+  currentCategory = '';
+  currentStep = '';
+  document.getElementById('home-view').style.display = '';
+  document.getElementById('step-view').classList.remove('active');
+  document.getElementById('bc-cat').classList.add('hidden');
+  document.getElementById('bc-step').classList.add('hidden');
+  setProgress(5);
+}
+
+function goCategory() {
+  if (currentCategory) {
+    history = [currentCategory + '_start'];
+    renderStep(currentCategory + '_start');
+  }
+}
+
+function goBack() {
+  if (history.length > 1) {
+    history.pop();
+    renderStep(history[history.length - 1]);
+  } else {
+    goHome();
+  }
+}
+
+function selectCategory(cat) {
+  currentCategory = cat;
+  history = [cat + '_start'];
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('step-view').classList.add('active');
+  document.getElementById('bc-cat').classList.remove('hidden');
+  document.getElementById('bc-cat-label').textContent = catLabel(cat);
+  document.getElementById('bc-step').classList.add('hidden');
+  renderStep(cat + '_start');
+}
+
+function navigate(stepId) {
+  history.push(stepId);
+  renderStep(stepId);
+}
+
+function catLabel(cat) {
+  const m = {outbound:'Outbound SMS',inbound:'Inbound SMS',dlr:'DLR Issues',charges:'Charges',senderid:'Sender ID / GSI','10dlc':'10DLC / TFN',config:'Config & SMPP',inquiry:'General Inquiry'};
+  return m[cat] || cat;
+}
+
+function setProgress(pct) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ─────────────────────────────────────────────────────────────
+// Step Renderer
+// ─────────────────────────────────────────────────────────────
+function renderStep(stepId) {
+  currentStep = stepId;
+  const step = STEPS[stepId];
+  if (!step) { document.getElementById('step-content').innerHTML = `<div class="step-card"><p>Step not found: ${stepId}</p></div>`; return; }
+
+  document.getElementById('bc-step').classList.remove('hidden');
+  document.getElementById('bc-step-label').textContent = step.title || stepId;
+  setProgress(step.progress || 30);
+
+  document.getElementById('step-content').innerHTML = step.html;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ─────────────────────────────────────────────────────────────
+// STEPS DEFINITION
+// ─────────────────────────────────────────────────────────────
+const STEPS = {};
+
+// ══════════════════════════════════════════════════════════════
+// OUTBOUND SMS
+// ══════════════════════════════════════════════════════════════
+STEPS['outbound_start'] = {
+  title: 'Outbound SMS – Initial Triage',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Check Kibana / Admin Dashboard for the message</div>
+        <div class="step-desc">Search by Message ID in Kibana <code>event_hub_all-mt</code> or check Admin Dashboard. Look at <code>d.final</code> field to determine the message status.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_outbound','kibana_hub_mt','kibana_common','kibana_apigw','kibana_apigw_va','conf_apigw','conf_sms_home'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn yes" onclick="navigate('outbound_rejected')">
+        <div class="b-icon">🚫</div>
+        <div><div class="b-label">d.final = rejected / rejected-spamfilter / rejected-hlr-failure</div><div class="b-desc">Message was rejected at hub or connector level</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('outbound_submitted')">
+        <div class="b-icon">✅</div>
+        <div><div class="b-label">d.final = submitted (but not delivered)</div><div class="b-desc">Message reached supplier but no DELIVRD DLR yet</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('outbound_not_found')">
+        <div class="b-icon">🔍</div>
+        <div><div class="b-label">Message not found in logs at all</div><div class="b-desc">No log entry for the message ID</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('outbound_latency')">
+        <div class="b-icon">⏱️</div>
+        <div><div class="b-label">Message delivered but with high latency</div><div class="b-desc">Delayed delivery complaint</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_rejected'] = {
+  title: 'Outbound – Rejection Analysis',
+  progress: 35,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Identify the rejection reason from <code>d.reason</code> / <code>d.final</code></div>
+        <div class="step-desc">Check the <code>d.reason</code> field in <code>event_hub_all-mt</code> or <code>event_hub_core-mt</code> to determine the exact cause.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_mt','kibana_fraud','kibana_enforcer','conf_spam_logic','conf_callsign','kb_error_codes','dev_sms_errors'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('outbound_spam')">
+        <div class="b-icon">🛡️</div>
+        <div><div class="b-label">rejected-spamfilter / ANTISPAM-BODY / ANTISPAM-SENDER</div><div class="b-desc">Spam filter or Fraud Defender blocking</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('outbound_hlr')">
+        <div class="b-icon">📡</div>
+        <div><div class="b-label">rejected-hlr-failure / Routing Rule Says DROP</div><div class="b-desc">HLR failure or routing rule blocking</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('outbound_connector_rej')">
+        <div class="b-icon">🔌</div>
+        <div><div class="b-label">rejected-remote (connector level)</div><div class="b-desc">Supplier rejected the message after submission</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('outbound_enforcer')">
+        <div class="b-icon">⛔</div>
+        <div><div class="b-label">d.resp = 20 / Enforcer reject (prefix block)</div><div class="b-desc">Fraud Defender prefix or AIT blocking</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('outbound_uk_sid')">
+        <div class="b-icon">🇬🇧</div>
+        <div><div class="b-label">d.rejectedByGbSpamFilter = true / UK BT Code of Conduct</div><div class="b-desc">UK Sender ID blocked by BT/EE spam filter</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('outbound_landline')">
+        <div class="b-icon">☎️</div>
+        <div><div class="b-label">Landline / Fixed / Unknown network</div><div class="b-desc">Destination is not a mobile number</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_spam'] = {
+  title: 'Outbound – Spam Filter Rejection',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Spam Filter / Fraud Defender Rejection</div>
+        <div class="step-desc">Check <code>d.spamFilterMsgBodyMatchedWord</code>, <code>d.spamFilterSenderMatchedWord</code>, <code>d.spamFilterMsgBodyMatchedSubstring</code> to identify the matched keyword. Raise a Fraud JIRA ticket to request a spam filter lift.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_spam_logic','conf_spam_lift','kibana_fraud','kibana_enforcer','conf_callsign','conf_uk_routing','conf_uk_sids_blk','kb_error_codes'])}</div>
+    <div class="resolution warning">
+      <h3>Action Required</h3>
+      <p>1. Identify matched spam words from Kibana fields above.<br>
+      2. Check if it's a content match (ANTISPAM-BODY) or sender match (ANTISPAM-SENDER).<br>
+      3. Raise a <strong>Fraud JIRA ticket</strong> with the API key, message samples, and matched keywords to request a spam filter lift.<br>
+      4. For UK BT Code of Conduct SID restrictions, check <code>d.rejectedByGbSpamFilter:true</code> and refer to the UK SIDs Blocked KB article.</p>
+    </div>
+    <div class="article-links">${al(['conf_uk_routing','conf_uk_sids_blk','kb_uk_features'])}</div>
+  </div>`
+};
+
+STEPS['outbound_hlr'] = {
+  title: 'Outbound – HLR / Routing Rule Failure',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">HLR Failure or Routing Rule DROP</div>
+        <div class="step-desc">Check <code>d.reason</code> for "6-::-Routing Rule Says DROP". This may be due to premium network, fraud block, or incorrect number mapping. Use Number Insight to verify the network.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_mt','conf_callsign','conf_uk_routing','kb_error_codes','dev_sms_errors'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn warn" onclick="navigate('outbound_uk_unblock')">
+        <div class="b-icon">🇬🇧</div>
+        <div><div class="b-label">UK traffic – need to unblock gateway</div><div class="b-desc">Vodafone UK or imimobile-agg-gb blocking</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('outbound_premium_net')">
+        <div class="b-icon">💰</div>
+        <div><div class="b-label">Premium / Fixed network routing block</div><div class="b-desc">Number mapped to premium or fixed network</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_uk_unblock'] = {
+  title: 'Outbound – UK Gateway Unblock',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Unblock UK Traffic via Direct Gateway</div>
+        <div class="step-desc">Follow the specific runbooks to unblock traffic to Vodafone UK or imimobile-agg-gb gateways. Verify the number is not incorrectly mapped to a premium network using Number Insight first.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_uk_routing','conf_uk_single','conf_callsign','conf_callsign_rb','kb_uk_features','conf_uk_sids_blk'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ UK Unblock Process</h3>
+      <ul>
+        <li>Verify number network using Number Insight (NI)</li>
+        <li>Check if it's a single number or wider issue</li>
+        <li>For single number issues: do NOT escalate to O2/direct operators</li>
+        <li>For wider issues: follow UK routing runbook and escalate to Routing team</li>
+        <li>Use Texter tool to run a manual test to the destination network</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_premium_net'] = {
+  title: 'Outbound – Premium Network Block',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Premium / Fixed Network Routing Block</div>
+        <div class="step-desc">The number may be incorrectly mapped to a fixed or premium network. Use Number Insight to verify the actual network. Check routing rules in Admin Dashboard.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_mt','conf_users_ad','kb_error_codes','kb_landline','kb_troubleshoot'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Resolution Steps</h3>
+      <ul>
+        <li>Run Number Insight on the destination number to confirm actual network</li>
+        <li>If incorrectly mapped: raise with Routing team to fix the network mapping</li>
+        <li>If legitimately premium/fixed: advise customer this is expected behaviour</li>
+        <li>For landline/fixed numbers: share the Landline KB article with customer</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_enforcer'] = {
+  title: 'Outbound – Fraud Defender / Enforcer Block',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Fraud Defender (Enforcer) Prefix or AIT Block</div>
+        <div class="step-desc">Check <code>event_fraud_enforcer-evaluate</code> log. For prefix blocking: <code>d.resp=20</code>, <code>d.reason=Enforcer reject due to prefix block list</code>. For AIT blocking: <code>d.resp=23</code>. Check the Traffic Rule ID in Sigma.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_spam_logic','kibana_enforcer','kibana_fraud','conf_users_ad','kb_error_codes'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Enforcer Block Resolution</h3>
+      <ul>
+        <li>Check <code>d.contentAttributes.prefixVerdict</code> and <code>d.contentAttributes.ruleId</code> in Kibana</li>
+        <li>Look up the Traffic Rule ID in Sigma: <code>enforcer_service_get_rule</code></li>
+        <li>For AIT blocking: check <code>d.riskAttributes.irsfVerdict = block</code></li>
+        <li>Raise a FRAUDOPS JIRA ticket if the block needs to be reviewed/lifted</li>
+        <li>For TFN Error Code 99 (spam filter): raise FRAUDOPS JIRA with affected TFN(s)</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_tfn_common'])}</div>
+  </div>`
+};
+
+STEPS['outbound_uk_sid'] = {
+  title: 'Outbound – UK Sender ID Blocked',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">UK BT/EE Sender ID Restriction</div>
+        <div class="step-desc">The message was rejected because the Sender ID is blocked under BT Code of Conduct. Check <code>d.rejectedByGbSpamFilter:true</code> in Kibana. Generic SIDs (e.g. "Verify", "Alert") are not supported.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_uk_routing','conf_uk_sids_blk','kb_uk_features','conf_gsi_team','conf_gsi_process'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ UK Sender ID Resolution</h3>
+      <ul>
+        <li>Check if the SID is on the blocked generic SIDs list</li>
+        <li>For Trusted Lane (banks/finance/healthcare): customer must register via GSI process</li>
+        <li>For General Lane: SID must represent the brand (not generic)</li>
+        <li>International Numeric SIDs are not supported on BT/EE</li>
+        <li>Direct customer to GSI registration via GCN Portal</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_gsi_gcn','conf_gsi_how','kb_gsi_guide'])}</div>
+  </div>`
+};
+
+STEPS['outbound_landline'] = {
+  title: 'Outbound – Landline / Fixed Number',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Destination is Landline / Fixed / Unknown Network</div>
+        <div class="step-desc">SMS to landline, fixed, or unknown network numbers will fail — this is expected behaviour. Check Kibana logs for network type showing LANDLINE, FIXED, or UNKNOWN.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kb_landline','kb_error_codes','kb_troubleshoot','conf_tfn_common'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Expected Behaviour</h3>
+      <p>SMS delivery to landline/fixed numbers is not supported. Advise the customer to verify the destination number type using Number Insight. Share the Landline KB article. Error Code 1 (Unknown) is typically returned for these cases.</p>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_connector_rej'] = {
+  title: 'Outbound – Connector Level Rejection',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Connector Level Rejection (rejected-remote)</div>
+        <div class="step-desc">The message was submitted to the connector but rejected by the supplier. Check <code>d.reason</code> in <code>event_connector_mt</code> for the supplier error code. Common: ESME_RINVDSTADR (Invalid Dest Addr).</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_mt','conf_callsign','conf_supplier_ec','kb_error_codes','dev_sms_errors'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Connector Rejection Steps</h3>
+      <ul>
+        <li>Check <code>d.reason</code> in <code>event_connector_mt</code> for supplier error code</li>
+        <li>Cross-reference with SMS Supplier Error Codes Confluence page</li>
+        <li>For ESME_RINVDSTADR: verify the destination number is valid</li>
+        <li>For supplier-specific errors: raise a supplier ticket if affecting multiple numbers</li>
+        <li>Check if single number or wider issue before escalating</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_supplier_ec','kb_investigate'])}</div>
+  </div>`
+};
+
+STEPS['outbound_submitted'] = {
+  title: 'Outbound – Submitted but Not Delivered',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Message submitted to supplier – check DLR status</div>
+        <div class="step-desc">The message reached the supplier (d.final = submitted). Now check <code>event_hub_all-dr</code> for the DLR status. Look at <code>d.status</code> field.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_dlr','kibana_hub_dr','conf_dlr_miss','kb_error_codes','kb_temp_absent','kb_troubleshoot'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn warn" onclick="navigate('outbound_acceptd')">
+        <div class="b-icon">⏳</div>
+        <div><div class="b-label">d.status = ACCEPTD only (no DELIVRD yet)</div><div class="b-desc">Message accepted by carrier, in retry scheme</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('outbound_undeliv')">
+        <div class="b-icon">❌</div>
+        <div><div class="b-label">d.status = UNDELIV / REJECTD / EXPIRED</div><div class="b-desc">Carrier returned a failure status</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('outbound_no_dlr')">
+        <div class="b-icon">🔇</div>
+        <div><div class="b-label">No DLR received at all</div><div class="b-desc">Supplier has not returned any delivery receipt</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_acceptd'] = {
+  title: 'Outbound – ACCEPTD Status (Carrier Retry)',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Message in Carrier Retry Scheme (ACCEPTD)</div>
+        <div class="step-desc">The carrier has accepted the message and placed it in their retry scheme. This typically happens when the destination number is temporarily unavailable (switched off, no coverage). The message will be retried for 24–72 hours.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kb_temp_absent','kb_error_codes','conf_dlr_miss','conf_callsign','conf_scts'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Temporarily Absent Number</h3>
+      <p>This is expected behaviour. The carrier will retry delivery for up to 24–72 hours. If no DELIVRD is received after 72 hours, the message will expire with Error Code 2 (Absent Subscriber – Temporary).</p>
+      <ul>
+        <li>Advise customer to check if the destination handset is switched on and in coverage</li>
+        <li>For single number issues: do NOT escalate to direct operators (e.g. O2)</li>
+        <li>For wider issues affecting multiple numbers: escalate to supplier</li>
+        <li>Share the Temporarily Absent Number KB article with the customer</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kb_temp_absent','kb_investigate'])}</div>
+  </div>`
+};
+
+STEPS['outbound_undeliv'] = {
+  title: 'Outbound – UNDELIV / REJECTD / EXPIRED',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Carrier Returned Failure Status</div>
+        <div class="step-desc">Check the DLR error code in <code>d.status</code> and the supplier error code in <code>d.reason</code>. Cross-reference with the SMS DLR Error Codes KB and Supplier Error Codes page.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_dr','kb_error_codes','conf_supplier_ec','kb_troubleshoot','kb_investigate','conf_callsign'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Failure Status Resolution</h3>
+      <ul>
+        <li>Check <code>d.reason</code> for the supplier-specific error description</li>
+        <li>Cross-reference with SMS Supplier Error Codes Confluence page</li>
+        <li>For Error 2 (Absent Subscriber Temp): advise retry, share KB article</li>
+        <li>For Error 3 (Absent Subscriber Permanent): number no longer active, remove from DB</li>
+        <li>For Error 6 (Anti-Spam): raise Fraud JIRA with message samples</li>
+        <li>For Error 11 (Unroutable): check routing rules in Admin Dashboard</li>
+        <li>For wider issues (multiple numbers, same period): raise supplier ticket with 3+ examples within 48 hours</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kb_temp_absent','kb_error_codes','kb_investigate','conf_supplier_ec'])}</div>
+  </div>`
+};
+
+STEPS['outbound_no_dlr'] = {
+  title: 'Outbound – No DLR Received',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">No DLR Received from Supplier</div>
+        <div class="step-desc">The message was submitted but no delivery receipt has been returned. This could be a country/network that doesn't support DLRs, or the message is still in transit.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_dlr_miss','kibana_hub_dr','kb_error_codes','kb_troubleshoot','conf_scts'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ No DLR – Investigation Steps</h3>
+      <ul>
+        <li>Check if the destination country/network supports DLRs (some Latin American, US, Canada LVN routes do not)</li>
+        <li>Check if <code>status-report-req=false</code> was set in the API call</li>
+        <li>Check MT/MO throughput mismatch in Admin Dashboard (Max MT vs Max MO per second)</li>
+        <li>If DLR queue is full: check <code>FINAL=dropped, REASON=queue-full</code> in logs</li>
+        <li>After 72 hours without DLR: message will be marked as expired</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_dlr_miss','kb_troubleshoot','dev_dlr_guide'])}</div>
+  </div>`
+};
+
+STEPS['outbound_not_found'] = {
+  title: 'Outbound – Message Not Found in Logs',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Message Not Found in Kibana Logs</div>
+        <div class="step-desc">If the message ID is not found in Kibana, check the APIGW log to see if the request even reached our platform. Also check if the API key is correct and the request was authenticated.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_apigw','kibana_apigw_va','conf_apigw','conf_users_ad','kb_troubleshoot','dev_sms_api'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('outbound_auth_fail')">
+        <div class="b-icon">🔐</div>
+        <div><div class="b-label">APIGW shows UAEX (authentication failure)</div><div class="b-desc">API key/secret incorrect or IP not whitelisted</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('outbound_rate_limit')">
+        <div class="b-icon">🚦</div>
+        <div><div class="b-label">APIGW shows RL (rate limited)</div><div class="b-desc">Customer sending faster than account TPS allows</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('outbound_not_reached')">
+        <div class="b-icon">📡</div>
+        <div><div class="b-label">Request not found in APIGW either</div><div class="b-desc">Request may not have reached Vonage platform</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_auth_fail'] = {
+  title: 'Outbound – Authentication Failure',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Authentication Failure (UAEX)</div>
+        <div class="step-desc">The request was rejected due to authentication failure. Check if the API key/secret are correct, or if the source IP is not whitelisted.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_apigw','conf_users_ad','kb_troubleshoot','dev_sms_api'])}</div>
+    <div class="resolution error">
+      <h3>❌ Authentication Failure Resolution</h3>
+      <ul>
+        <li>Verify API key and secret are correct in Admin Dashboard</li>
+        <li>Check if account has IP whitelisting enabled (Allowed Source IPs field in AD)</li>
+        <li>Check account status (Active/Suspended/New) in Admin Dashboard</li>
+        <li>For trial accounts: check if destination number is in the test numbers list</li>
+        <li>Check <code>msg-json.response_flags = UAEX</code> in APIGW log for details</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_rate_limit'] = {
+  title: 'Outbound – Rate Limited',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Rate Limiting (RL) – TPS Exceeded</div>
+        <div class="step-desc">The customer is sending faster than their account TPS allows. Check <code>msg-json.request_rate_limit_remaining = 0</code> in APIGW log. Default is 30 TPS for HTTP accounts.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_apigw','conf_tps_handle','conf_vtc','conf_users_ad','kibana_vtc'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Rate Limit Resolution</h3>
+      <ul>
+        <li>Check current TPS setting in Admin Dashboard (Max MT per Second)</li>
+        <li>TPS increases beyond 30 TPS require PDO team approval (managed customers only)</li>
+        <li>For burst traffic: consider enabling Vonage Traffic Control (VTC)</li>
+        <li>VTC requires <code>sms-accepted-throughput-control-v2</code> tag under <code>sms-features</code> capability</li>
+        <li>Advise customer to implement backoff/retry logic in their code</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_tps_handle','conf_vtc','dev_sms_api'])}</div>
+  </div>`
+};
+
+STEPS['outbound_not_reached'] = {
+  title: 'Outbound – Request Not Reached Platform',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Request Did Not Reach Vonage Platform</div>
+        <div class="step-desc">The request is not visible in APIGW logs. This could be a network/connectivity issue on the customer side, or the request was sent to the wrong endpoint.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_apigw','kb_troubleshoot','dev_sms_api'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Investigation Steps</h3>
+      <ul>
+        <li>Ask customer to confirm the API endpoint they are using (REST/HTTP)</li>
+        <li>Ask customer to provide a network trace (.pcap) from their side</li>
+        <li>Check if the customer's IP is correct and not blocked</li>
+        <li>For general network issues: escalate to APIGW team with IP, timestamp, and trace ID</li>
+        <li>Verify the correct API endpoint: <code>https://rest.nexmo.com/sms/json</code></li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['outbound_latency'] = {
+  title: 'Outbound – High Latency / Delayed Delivery',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Investigate SMS Delivery Latency</div>
+        <div class="step-desc">Check <code>d.totalLat</code> in <code>event_hub_all-mt</code> (hub latency) and <code>event_connector_mt</code> (connector latency). Check <code>smsLatency</code> in <code>event_hub_final-states</code> for end-to-end latency.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_latency','kibana_hub_mt','conf_callsign','conf_sms_home'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn warn" onclick="navigate('latency_hub')">
+        <div class="b-icon">🏭</div>
+        <div><div class="b-label">Latency at Hub level (d.totalLat in event_hub_all-mt is high)</div><div class="b-desc">Delay between receiving message and submitting to connector</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('latency_connector')">
+        <div class="b-icon">🔌</div>
+        <div><div class="b-label">Latency between Hub and Connector</div><div class="b-desc">Delay in submitting from hub to connector (bind/HLR issues)</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('latency_supplier')">
+        <div class="b-icon">📡</div>
+        <div><div class="b-label">Latency from Supplier to End User</div><div class="b-desc">High smsLatency in event_hub_final-states</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['latency_hub'] = {
+  title: 'Latency – Hub Level',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Hub Level Latency</div>
+        <div class="step-desc"><code>d.totalLat</code> in <code>event_hub_all-mt</code> shows the difference between <code>d.received</code> (message received from customer) and <code>d.@date</code> (hub submits to connector). High value indicates internal hub delay.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_latency','kibana_hub_mt','conf_callsign','conf_vtc'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Hub Latency Resolution</h3>
+      <ul>
+        <li>Check if VTC (Vonage Traffic Control) is enabled and causing queuing</li>
+        <li>Check if the account TPS is being exceeded (rate limiting causing queuing)</li>
+        <li>Escalate to SMS Engineering team (#sms-eng-support) if internal hub issue suspected</li>
+        <li>Check Admin Dashboard for any account-level queuing settings</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['latency_connector'] = {
+  title: 'Latency – Hub to Connector',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Hub to Connector Latency</div>
+        <div class="step-desc">Compare <code>d.@date</code> in <code>event_hub_all-mt</code> with <code>d.received</code> in <code>event_connector_mt</code>. A large gap indicates internal delay. Check HLR logs (<code>event_hlr-requests</code>) for multiple HLR requests with delays.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_mt','conf_callsign','conf_smpp_bind','kibana_smpp_bind'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Hub-to-Connector Latency</h3>
+      <ul>
+        <li>Check HLR logs for multiple requests with time differences (HLR supplier issue)</li>
+        <li>Check with Ops team (#ask-sms-con-ops) for bind issues or queues on the connector</li>
+        <li>If HLR delays observed: escalate to experts</li>
+        <li>If connector bind issues: check SMPP bind status in Kibana</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kibana_smpp_bind','conf_smpp_bind'])}</div>
+  </div>`
+};
+
+STEPS['latency_supplier'] = {
+  title: 'Latency – Supplier to End User',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Supplier to End User Latency</div>
+        <div class="step-desc">Check <code>smsLatency</code> in <code>event_hub_final-states</code> and <code>event_connector_final-states</code>. This is the total time from message received on hub to final delivery status from supplier.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_latency','conf_callsign','kb_investigate','kb_troubleshoot'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Supplier Latency</h3>
+      <ul>
+        <li>If <code>smsLatency</code> is high: the delay is on the supplier/carrier side</li>
+        <li>For single number issues: likely handset-related (no coverage, switched off)</li>
+        <li>For wider issues: raise supplier ticket with multiple examples within 48 hours</li>
+        <li>Share "How does Vonage investigate SMS delivery problems?" KB with customer</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kb_investigate','kb_temp_absent'])}</div>
+  </div>`
+};
+
+// ══════════════════════════════════════════════════════════════
+// INBOUND SMS
+// ══════════════════════════════════════════════════════════════
+STEPS['inbound_start'] = {
+  title: 'Inbound SMS – Initial Triage',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Verify Inbound SMS Setup and Webhook Configuration</div>
+        <div class="step-desc">For inbound SMS, the customer must own a Long Virtual Number (LVN) and have a webhook URL configured. Check account-level and number-level webhook settings.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_inbound','kibana_inbound','kibana_hub_mo','conf_sms_home','dev_sms_api'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('inbound_no_webhook')">
+        <div class="b-icon">🔗</div>
+        <div><div class="b-label">No webhook URL configured / webhook not set up</div><div class="b-desc">Customer hasn't configured inbound webhook</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('inbound_webhook_fail')">
+        <div class="b-icon">❌</div>
+        <div><div class="b-label">Webhook configured but not receiving callbacks</div><div class="b-desc">MO SMS reaching Vonage but not delivered to webhook</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('inbound_not_reaching')">
+        <div class="b-icon">📡</div>
+        <div><div class="b-label">Inbound SMS not reaching Vonage platform at all</div><div class="b-desc">No log entry in event_hub_all-mo</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('inbound_spam_drop')">
+        <div class="b-icon">🛡️</div>
+        <div><div class="b-label">Inbound SMS dropped by Enforcer / spam filter</div><div class="b-desc">d.final = dropped, Enforcer reject</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['inbound_no_webhook'] = {
+  title: 'Inbound – No Webhook Configured',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Configure Inbound Webhook URL</div>
+        <div class="step-desc">The customer needs to set a webhook URL at account level (Dashboard Settings → Inbound Messages) or at number level (Your Numbers → pencil icon). Number-level webhook overrides account-level.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_inbound','dev_sms_api','conf_users_ad'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Webhook Setup Steps</h3>
+      <ul>
+        <li>Account-level: Dashboard → Settings → Inbound Messages → set webhook URL</li>
+        <li>Number-level: Dashboard → Your Numbers → pencil icon → set webhook URL</li>
+        <li>Number-level webhook overrides account-level webhook</li>
+        <li>Webhook must respond with HTTP 200 OK within 15 seconds</li>
+        <li>If no 200 OK: Vonage retries every 60 seconds for 24 hours</li>
+        <li>For SMPP customers: check if HTTP forwarding is disabled and SMPP is enabled</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_smpp_enable','conf_smpp_systype'])}</div>
+  </div>`
+};
+
+STEPS['inbound_webhook_fail'] = {
+  title: 'Inbound – Webhook Delivery Failure',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Investigate Webhook Delivery Failure</div>
+        <div class="step-desc">Check <code>debug_hub_mo-delivery</code> log for the HTTP response from the customer's webhook. Also check the new Callback Gateway logs in GNP Kibana if the account has been migrated.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_debug_mo','conf_dlr_cb_new','kibana_callback','kibana_callback_us','kibana_callback_ap','conf_inbound'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('inbound_non200')">
+        <div class="b-icon">⚠️</div>
+        <div><div class="b-label">Webhook returning non-200 response (4xx/5xx)</div><div class="b-desc">Customer webhook not responding correctly</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('inbound_timeout')">
+        <div class="b-icon">⏱️</div>
+        <div><div class="b-label">Webhook timeout (no response within 15 seconds)</div><div class="b-desc">Customer server too slow to respond</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('inbound_callback_gw')">
+        <div class="b-icon">🔄</div>
+        <div><div class="b-label">Log not found in debug_hub_mo-delivery (migrated account)</div><div class="b-desc">Account migrated to new Callback Gateway</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['inbound_non200'] = {
+  title: 'Inbound – Non-200 Webhook Response',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Webhook Returning Non-200 Response</div>
+        <div class="step-desc">Check <code>d.resp</code> in <code>debug_hub_mo-delivery</code> log. If non-200, Vonage will retry every 60 seconds for 24 hours. The customer must fix their webhook to return HTTP 200 OK.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_debug_mo','conf_dlr_cb_new','conf_inbound','conf_dlr_miss'])}</div>
+    <div class="resolution error">
+      <h3>❌ Non-200 Response Resolution</h3>
+      <ul>
+        <li>Share the <code>d.resp</code> value and <code>d.httpReq</code> from Kibana with the customer</li>
+        <li>Customer must ensure their webhook returns HTTP 200 OK within 15 seconds</li>
+        <li>Check if the webhook URL is publicly accessible and not behind a firewall</li>
+        <li>Vonage retries every 60 seconds for 24 hours before giving up</li>
+        <li>Check <code>TOTAL_LAT</code> in logs to see webhook response time</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['inbound_timeout'] = {
+  title: 'Inbound – Webhook Timeout',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Webhook Timeout</div>
+        <div class="step-desc">Vonage waits up to 15 seconds for a 200 OK response. If the webhook doesn't respond in time, Vonage retries. Check <code>TOTAL_LAT</code> in <code>debug_hub_mo-delivery</code> to see response time.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_debug_mo','conf_inbound','conf_dlr_miss'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Timeout Resolution</h3>
+      <ul>
+        <li>Customer must respond with 200 OK within 15 seconds (connection established within 3 seconds)</li>
+        <li>Advise customer to process webhook asynchronously (acknowledge first, process later)</li>
+        <li>Check <code>TOTAL_LAT</code> value in logs – should be under 15000ms</li>
+        <li>Check if customer's server is under load or has performance issues</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['inbound_callback_gw'] = {
+  title: 'Inbound – Callback Gateway (New Flow)',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Account Migrated to Callback Gateway</div>
+        <div class="step-desc">Since June 2025, some accounts have been migrated to the new Callback Gateway. Check if the account has the <code>callback-gateway</code> tag under <code>sms-features</code> capability. Logs are now in GNP Kibana under <code>event_callback</code>.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_dlr_cb_new','kibana_callback','kibana_callback_us','kibana_callback_ap','conf_users_ad'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Callback Gateway Log Check</h3>
+      <ul>
+        <li>Check <code>datacenter</code> field in <code>event_hub_all-mo</code> log (first 2 letters = EU/US/AP)</li>
+        <li>Go to the relevant GNP Kibana (EU/US/AP) and search by SMS ID in <code>event_callback</code></li>
+        <li>Check <code>d.to</code> (webhook URL), <code>d.status</code>, and retry count</li>
+        <li>Account migration indicated by <code>callback-gateway</code> tag under <code>sms-features</code> in Sigma</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kibana_callback','kibana_callback_us','kibana_callback_ap'])}</div>
+  </div>`
+};
+
+STEPS['inbound_not_reaching'] = {
+  title: 'Inbound – SMS Not Reaching Platform',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Inbound SMS Not Reaching Vonage Platform</div>
+        <div class="step-desc">No log entry found in <code>event_hub_all-mo</code>. The inbound SMS may not be reaching our platform from the supplier. Check if the LVN is correctly provisioned and the supplier is routing inbound traffic to us.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_inbound','kibana_hub_mo','conf_inbound','conf_inbound_alert'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Inbound Not Reaching Platform</h3>
+      <ul>
+        <li>Verify the LVN is active and owned by the customer in Admin Dashboard</li>
+        <li>Check if the LVN supplier is routing inbound traffic correctly</li>
+        <li>Check SMPP bind status if customer is using SMPP for inbound</li>
+        <li>For low inbound volume alerts: check the SMS Inbound Low Volume Alert runbook</li>
+        <li>If LVN supplier issue: raise with LVN supplier team</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_inbound_alert','conf_smpp_bind'])}</div>
+  </div>`
+};
+
+STEPS['inbound_spam_drop'] = {
+  title: 'Inbound – Enforcer Drop',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Inbound SMS Dropped by Enforcer / Spam Filter</div>
+        <div class="step-desc">Check <code>event_hub_core-mt</code> for <code>d.resp=20</code> (Enforcer prefix block) or <code>d.resp=23</code> (AIT block). Check <code>event_fraud_enforcer-evaluate</code> for the blocking rule.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_spam_logic','kibana_enforcer','kibana_fraud','conf_users_ad'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Enforcer Drop Resolution</h3>
+      <ul>
+        <li>Check the Traffic Rule ID in Sigma to understand why the prefix is blocked</li>
+        <li>For legitimate traffic: raise FRAUDOPS JIRA to review/lift the block</li>
+        <li>Check if the account has Fraud Defender (Enforcer) enabled and configured correctly</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+// ══════════════════════════════════════════════════════════════
+// DLR ISSUES
+// ══════════════════════════════════════════════════════════════
+STEPS['dlr_start'] = {
+  title: 'DLR Issues – Initial Triage',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Identify the DLR Issue Type</div>
+        <div class="step-desc">Determine whether the DLR is missing entirely, has incorrect status, or is not being delivered to the customer's webhook. Check <code>event_hub_all-dr</code> first.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_dlr','kibana_hub_dr','conf_dlr_miss','conf_dlr_cb_new','dev_dlr_guide','kb_error_codes'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('dlr_missing_from_supplier')">
+        <div class="b-icon">🔇</div>
+        <div><div class="b-label">DLR not received from supplier at all</div><div class="b-desc">No entry in event_hub_all-dr</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('dlr_not_delivered_webhook')">
+        <div class="b-icon">🔗</div>
+        <div><div class="b-label">DLR received from supplier but not delivered to customer webhook</div><div class="b-desc">d.final ≠ delivered in event_hub_all-dr</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('dlr_smpp_issues')">
+        <div class="b-icon">📡</div>
+        <div><div class="b-label">SMPP customer – DLR not received on SMPP bind</div><div class="b-desc">SMPP-specific DLR delivery issue</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('dlr_scts_issue')">
+        <div class="b-icon">🕐</div>
+        <div><div class="b-label">DLR received but SCTS timestamp is wrong</div><div class="b-desc">Incorrect done_date / scts value</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('dlr_not_requested')">
+        <div class="b-icon">🚫</div>
+        <div><div class="b-label">DLR dropped with reason dlr-not-requested or dlr-not-enabled</div><div class="b-desc">Customer didn't request DLR or DLR delivery disabled</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['dlr_missing_from_supplier'] = {
+  title: 'DLR – Missing from Supplier',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">DLR Not Received from Supplier</div>
+        <div class="step-desc">Check if the message is still in ACCEPTD status (carrier retry) or if the supplier simply hasn't returned a DLR. Some countries/networks don't support DLRs reliably.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_dr','conf_dlr_miss','kb_temp_absent','kb_error_codes','kb_troubleshoot','conf_scts'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Missing DLR Investigation</h3>
+      <ul>
+        <li>Check if message is still in ACCEPTD status (carrier retry scheme – up to 72 hours)</li>
+        <li>Check if the destination country/network supports DLRs</li>
+        <li>Check if <code>status-report-req=false</code> was set in the API call</li>
+        <li>After 72 hours: message will be marked as expired with Error Code 2</li>
+        <li>For SMPP: check if <code>force-srr</code> capability is needed to force DLR requests</li>
+        <li>Check SMPP PDU logs via #ask-sms-con-ops if needed (within 2-3 days)</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_smpp_pdu_mo','conf_dlr_miss','kb_temp_absent','dev_dlr_guide'])}</div>
+  </div>`
+};
+
+STEPS['dlr_not_delivered_webhook'] = {
+  title: 'DLR – Not Delivered to Webhook',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">DLR Received but Not Delivered to Customer Webhook</div>
+        <div class="step-desc">Check <code>d.final</code> in <code>event_hub_all-dr</code>. If not "delivered", check <code>debug_hub_mo-delivery</code> or GNP Kibana (for migrated accounts) for the webhook delivery attempt.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_dr','kibana_debug_mo','conf_dlr_cb_new','conf_dlr_miss','kibana_callback','kibana_callback_us','kibana_callback_ap'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('dlr_queue_full')">
+        <div class="b-icon">📦</div>
+        <div><div class="b-label">d.final = dropped, REASON = queue-full</div><div class="b-desc">DLR queue towards customer URL is full</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('dlr_webhook_non200')">
+        <div class="b-icon">❌</div>
+        <div><div class="b-label">Webhook returning non-200 response</div><div class="b-desc">Customer webhook not responding correctly to DLR</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('inbound_callback_gw')">
+        <div class="b-icon">🔄</div>
+        <div><div class="b-label">Not found in debug_hub_mo-delivery (migrated account)</div><div class="b-desc">Check GNP Kibana Callback Gateway logs</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['dlr_queue_full'] = {
+  title: 'DLR – Queue Full',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">DLR Queue Full – Throughput Mismatch</div>
+        <div class="step-desc">The DLR queue towards the customer's URL is full. This typically happens when Max MT per Second is higher than Max MO per Second, causing DLRs to queue up and eventually be dropped.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_dlr_miss','conf_users_ad','conf_tps_handle'])}</div>
+    <div class="resolution error">
+      <h3>❌ Queue Full Resolution</h3>
+      <ul>
+        <li>Check Max MT per Second vs Max MO per Second in Admin Dashboard</li>
+        <li>Max MO per Second should be at least equal to Max MT per Second</li>
+        <li>Increase Max MO per Second to match or exceed Max MT per Second</li>
+        <li>Check if customer's webhook is responding slowly (causing queue buildup)</li>
+        <li>Note: "MO Queue Discard When Queue Full" setting controls whether DLRs are dropped</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['dlr_webhook_non200'] = {
+  title: 'DLR – Webhook Non-200',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">DLR Webhook Returning Non-200 Response</div>
+        <div class="step-desc">Check <code>d.resp</code> in <code>debug_hub_mo-delivery</code> for the HTTP response code. Customer must return HTTP 200 OK within 100ms–15 seconds.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_debug_mo','conf_dlr_miss','conf_inbound'])}</div>
+    <div class="resolution error">
+      <h3>❌ Non-200 DLR Webhook</h3>
+      <ul>
+        <li>Share the <code>d.resp</code> value and <code>HTTP-REQ</code> from Kibana with the customer</li>
+        <li>Customer must return HTTP 200 OK to acknowledge DLR receipt</li>
+        <li>Check <code>TOTAL_LAT</code> – webhook must respond within 15 seconds</li>
+        <li>Vonage will retry DLR delivery if non-200 is received</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['dlr_smpp_issues'] = {
+  title: 'DLR – SMPP DLR Issues',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">SMPP Customer – DLR Not Received</div>
+        <div class="step-desc">For SMPP customers, check <code>event_hub_all-dr</code> for <code>d.final</code>. If delivered, check all SMPP Receiver/Transceiver binds. DLRs can be delivered to any available bind (round-robin).</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_dlr_smpp','conf_smpp_dlr_issues','conf_smpp_dlr_hex','kibana_smpp_dlr','kibana_hub_dr','kb_dlr_multi','conf_scts'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn yes" onclick="navigate('dlr_smpp_delivered')">
+        <div class="b-icon">✅</div>
+        <div><div class="b-label">d.final = delivered in event_hub_all-dr</div><div class="b-desc">DLR was delivered to SMPP bind</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('dlr_smpp_nack')">
+        <div class="b-icon">❌</div>
+        <div><div class="b-label">d.final = rejected, d.reason = nack</div><div class="b-desc">Customer SMPP rejected the DLR</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('dlr_smpp_id_mismatch')">
+        <div class="b-icon">🔢</div>
+        <div><div class="b-label">DLR received but Message ID format mismatch</div><div class="b-desc">ID in MT vs DLR doesn't match (hex vs decimal)</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['dlr_smpp_delivered'] = {
+  title: 'DLR – SMPP Delivered (Customer Not Seeing It)',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">DLR Delivered to SMPP – Customer Not Seeing It</div>
+        <div class="step-desc">Our logs show <code>d.final = delivered</code> and the customer's SMPP acknowledged it (<code>deliver_sm_resp: "0"</code>). The customer may be checking the wrong bind.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_dlr_smpp','kibana_smpp_dlr','kb_dlr_multi','conf_smpp_systype'])}</div>
+    <div class="resolution success">
+      <h3>✅ DLR Was Delivered</h3>
+      <ul>
+        <li>Share the Kibana log showing <code>deliver_sm_resp: "0"</code> with the customer</li>
+        <li>Ask customer to check ALL their SMPP Receiver/Transceiver binds</li>
+        <li>DLRs are delivered round-robin to any available bind (not necessarily the original MT bind)</li>
+        <li>To route DLRs to specific binds: customer must set <code>system-type</code> on each bind and LVN</li>
+        <li>Share the Multi-Server DLR KB article</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kb_dlr_multi','conf_smpp_systype'])}</div>
+  </div>`
+};
+
+STEPS['dlr_smpp_nack'] = {
+  title: 'DLR – SMPP NACK',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Customer SMPP Rejected the DLR (NACK)</div>
+        <div class="step-desc">The DLR was sent to the customer's SMPP but they rejected it with a NACK. Ask the customer to check their SMPP implementation and ensure they acknowledge DLRs correctly.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_smpp_dlr_issues','conf_dlr_smpp','conf_smpp_pdu_mo'])}</div>
+    <div class="resolution error">
+      <h3>❌ SMPP NACK Resolution</h3>
+      <ul>
+        <li>Ask customer to enable SMPP tracing on their side and share .pcap file</li>
+        <li>Customer must send <code>deliver_sm_resp</code> with status 0 to acknowledge DLRs</li>
+        <li>Check if customer's SMPP implementation handles <code>DELIVER_SM</code> PDUs correctly</li>
+        <li>Note: We cannot enable SMPP tracing on our side</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['dlr_smpp_id_mismatch'] = {
+  title: 'DLR – SMPP Message ID Mismatch',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">SMPP DLR Message ID Format Mismatch</div>
+        <div class="step-desc">By default, Vonage converts the SMS ID in DLR from hex to decimal. If the customer expects the same hex format as in the MT Submit_SM_Resp, enable the "DLR Format Message Id is Hex" feature.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_smpp_dlr_hex','conf_smpp_dlr_issues','conf_users_ad'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ ID Format Fix</h3>
+      <ul>
+        <li>Enable "DLR Format Message Id is Hex" in Admin Dashboard or Customer Dashboard</li>
+        <li>After enabling: ask customer to restart their SMPP binds for the change to take effect</li>
+        <li>For SMPP-FE: the ID format is UUID without dashes (not hex)</li>
+        <li>This feature ensures the DLR ID matches the original MT Submit_SM_Resp ID</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['dlr_scts_issue'] = {
+  title: 'DLR – SCTS Timestamp Issue',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">SCTS / done_date Timestamp Incorrect</div>
+        <div class="step-desc">The SCTS value in DLRs is passed transparently from suppliers and may be in local timezone (not UTC). This is a known limitation. Recommend using <code>message-timestamp</code> instead.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_scts','conf_dlr_miss','dev_dlr_guide'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ SCTS Timestamp</h3>
+      <ul>
+        <li>SCTS value is passed transparently from suppliers – may be in local timezone</li>
+        <li>Recommend customer use <code>message-timestamp</code> field instead (always UTC)</li>
+        <li>For SMPP: enable <code>smpp-dlr-timestamp-as-scts-in-dlr</code> capability to use internal DLR timestamp</li>
+        <li>Note: This capability only works for SMPP customers, not HTTP</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_smpp_hidden'])}</div>
+  </div>`
+};
+
+STEPS['dlr_not_requested'] = {
+  title: 'DLR – Not Requested / Not Enabled',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">DLR Dropped: dlr-not-requested or dlr-not-enabled</div>
+        <div class="step-desc">Check if <code>status-report-req=false</code> was set in the API call, or if DLR delivery is disabled on the account. Check <code>REASON=dlr-not-requested</code> in logs.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_dlr_not_en','conf_dlr_miss','conf_users_ad','dev_dlr_guide'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ DLR Not Requested Resolution</h3>
+      <ul>
+        <li>Check if <code>status-report-req=false</code> or <code>0</code> was set in the SMS API call</li>
+        <li>Check "MO Queue Delivery Receipts Required" setting in Admin Dashboard</li>
+        <li>For SMPP: check if SRR (Status Report Request) is set correctly in Submit_SM PDU</li>
+        <li>Enable <code>force-srr</code> capability to force DLR requests regardless of SRR value</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_smpp_hidden','conf_users_ad'])}</div>
+  </div>`
+};
+
+// ══════════════════════════════════════════════════════════════
+// CHARGES
+// ══════════════════════════════════════════════════════════════
+STEPS['charges_start'] = {
+  title: 'Unexpected Charges – Initial Triage',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Identify the Charge Issue Type</div>
+        <div class="step-desc">Determine whether the customer is being charged for rejected messages, has unexpected balance deductions, or has issues with the dashboard billing view.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_charges','conf_dashboard','conf_users_ad'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('charges_rejected_mt')">
+        <div class="b-icon">💸</div>
+        <div><div class="b-label">Charged for rejected / undelivered messages</div><div class="b-desc">Customer disputes charges for failed SMS</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('charges_dashboard')">
+        <div class="b-icon">📊</div>
+        <div><div class="b-label">Dashboard billing / SMS log issues</div><div class="b-desc">Incorrect display in customer dashboard</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('charges_balance')">
+        <div class="b-icon">💰</div>
+        <div><div class="b-label">Unexpected balance deduction</div><div class="b-desc">Balance dropped unexpectedly</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['charges_rejected_mt'] = {
+  title: 'Charges – Rejected MT Pricing',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Charging for Rejected Outbound SMS</div>
+        <div class="step-desc">Vonage charges for any message placed for delivery regardless of final delivery status. Messages rejected by our platform (wrong credentials, insufficient credit, missing params) are NOT charged. Messages rejected by suppliers ARE charged.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_charges','kb_error_codes','conf_users_ad'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Rejected MT Charging Policy</h3>
+      <p><strong>Charged scenarios:</strong></p>
+      <ul>
+        <li>Phone unreachable, roaming, invalid destination, number no longer assigned</li>
+        <li>Exceeding carrier throughput, spam filter rejection</li>
+        <li>Messages routed to internal dummy connector (fail-internal gateway)</li>
+      </ul>
+      <p style="margin-top:10px"><strong>NOT charged scenarios:</strong></p>
+      <ul>
+        <li>Exceeding max throughput (rate limited at our platform)</li>
+        <li>Incorrect API key/secret, insufficient credit, missing required parameters</li>
+      </ul>
+      <p style="margin-top:10px">Use macro: <strong>Messaging &gt; Rejected MT Pricing</strong>. If customer wants to override routing for specific networks: open a QUA Jira ticket.</p>
+    </div>
+    <div class="article-links">${al(['conf_charges','kb_error_codes'])}</div>
+  </div>`
+};
+
+STEPS['charges_dashboard'] = {
+  title: 'Charges – Dashboard Issues',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Dashboard Billing / SMS Log Display Issues</div>
+        <div class="step-desc">Known issues with the SMS Logs page in the Customer Dashboard, including filtering limitations and incorrect webhook HTTP status display for Callback Gateway accounts.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_dashboard','conf_dlr_cb_new','conf_users_ad'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Known Dashboard Issues</h3>
+      <ul>
+        <li><strong>SMS Log filtering:</strong> When filtering by country with a time range, some messages may not appear – known limitation, new UI in progress</li>
+        <li><strong>Webhook HTTP status 202:</strong> For Callback Gateway accounts, the dashboard shows 202 (from Callback Gateway) instead of the final status from customer webhook</li>
+        <li><strong>Payment failures:</strong> 3D Secure authentication issues – customer must check with their card issuer</li>
+        <li><strong>VIAM 2FA issues:</strong> Check Frankfurt Kibana VIAM log for phone number verification issues</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['charges_balance'] = {
+  title: 'Charges – Unexpected Balance Deduction',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Unexpected Balance Deduction</div>
+        <div class="step-desc">Check the Quota log in Kibana to see balance changes. Check the account's SMS usage in Admin Dashboard. Verify if sub-accounts are sharing the balance.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_users_ad','conf_dashboard','conf_charges'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Balance Investigation</h3>
+      <ul>
+        <li>Check Quota log in Kibana: <code>https://nexmo.kibana.vonagenetworks.net:8443/app/r/s/mVbzp</code></li>
+        <li>Check if sub-accounts have "Share Quota" enabled (sharing balance with primary)</li>
+        <li>Review SMS usage in Admin Dashboard → Payments section</li>
+        <li>Check if the account has auto-reload enabled</li>
+        <li>Verify pricing group and routing group in Admin Dashboard</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+// ══════════════════════════════════════════════════════════════
+// SENDER ID / GSI
+// ══════════════════════════════════════════════════════════════
+STEPS['senderid_start'] = {
+  title: 'Sender ID / GSI – Initial Triage',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Identify the Sender ID Issue Type</div>
+        <div class="step-desc">Determine whether the customer wants to register a new Sender ID, has an existing registration issue, or their Sender ID is being changed/blocked.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_gsi_team','conf_gsi_gcn','kb_gsi_guide','kb_gsi_faq','conf_gsi_how'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn" onclick="navigate('sid_new_registration')">
+        <div class="b-icon">📝</div>
+        <div><div class="b-label">New Sender ID registration request</div><div class="b-desc">Customer wants to register an alpha/numeric SID</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('sid_blocked')">
+        <div class="b-icon">🚫</div>
+        <div><div class="b-label">Sender ID being changed or blocked</div><div class="b-desc">SID is being overridden or rejected by carrier</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('sid_gsi_tool_issue')">
+        <div class="b-icon">🔧</div>
+        <div><div class="b-label">Issue with GSI Tool / GCN Portal</div><div class="b-desc">Customer can't access or submit via GSI tool</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('sid_australia')">
+        <div class="b-icon">🇦🇺</div>
+        <div><div class="b-label">Australia Sender ID registration (ACMA)</div><div class="b-desc">Australia scam code compliance requirement</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('sid_uk')">
+        <div class="b-icon">🇬🇧</div>
+        <div><div class="b-label">UK Sender ID (BT/EE trusted/general lane)</div><div class="b-desc">UK BT Code of Conduct SID registration</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['sid_new_registration'] = {
+  title: 'Sender ID – New Registration',
+  progress: 35,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">New Sender ID Registration Process</div>
+        <div class="step-desc">Determine if the customer is managed or unmanaged. Managed customers use the GSI Tool in Customer Dashboard. Unmanaged customers must meet minimum volume requirements.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_gsi_team','conf_gsi_gcn','conf_gsi_how','conf_gsi_form','conf_gsi_prereg','kb_gsi_guide','kb_gsi_faq'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn yes" onclick="navigate('sid_managed')">
+        <div class="b-icon">👔</div>
+        <div><div class="b-label">Managed Customer (has Account Manager)</div><div class="b-desc">Can use GSI Tool in Customer Dashboard</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('sid_unmanaged')">
+        <div class="b-icon">👤</div>
+        <div><div class="b-label">Unmanaged Customer</div><div class="b-desc">Must meet minimum volume requirements</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['sid_managed'] = {
+  title: 'Sender ID – Managed Customer Registration',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Managed Customer – GSI Tool Registration</div>
+        <div class="step-desc">Direct the customer to use the GSI Tool in Customer Dashboard (Numbers → Global Sender ID → New Request). AM must enable the tool first. Check country requirements in GCN Portal before submitting.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_gsi_gcn','conf_gsi_form','conf_gsi_how','conf_gsi_process','kb_gsi_guide','kb_gsi_faq','conf_gsi_sms_feat'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Managed Customer GSI Process</h3>
+      <ul>
+        <li>AM must enable GSI Tool in Customer Dashboard first (Account Capability: beta-feature-preview, Tag: gsi-integration)</li>
+        <li>Customer submits via: Dashboard → Numbers → Global Sender ID → New Request</li>
+        <li>Check country requirements in GCN Portal before submitting</li>
+        <li>Completed applications automatically create a PDO Jira ticket</li>
+        <li>For issues with the GSI Tool: check Common Issues Confluence page or ask in #ask-gsi</li>
+        <li>Lead times vary by country – check GCN Portal for exact lead times</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_gsi_issues','conf_gsi_gcn'])}</div>
+  </div>`
+};
+
+STEPS['sid_unmanaged'] = {
+  title: 'Sender ID – Unmanaged Customer',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Unmanaged Customer – Sender ID Request</div>
+        <div class="step-desc">Unmanaged customers must meet minimum volume requirements (50,000–1,000,000 SMS/month per network, or at least €4k spend). If they qualify, alert the SDR team. Do NOT open a GSI ticket for unmanaged customers.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_gsi_team','conf_gsi_prereg','kb_gsi_guide'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Unmanaged Customer Process</h3>
+      <ul>
+        <li>Check country requirements in GCN Portal</li>
+        <li>Inform customer using macro: "Messaging::Sender ID::Sender ID Request - Unmanaged"</li>
+        <li>If customer meets volume requirements: alert SDR team using "Sales::Pass customer to SDR team" macro</li>
+        <li>If customer does NOT meet requirements: close the ticket</li>
+        <li>Do NOT open a GSI Jira ticket for unmanaged customers</li>
+        <li>Exception: Australia – follow interim process (always tag AMs mark.smith and raj.shah)</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_aus_sid'])}</div>
+  </div>`
+};
+
+STEPS['sid_blocked'] = {
+  title: 'Sender ID – Blocked or Changed',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Sender ID Being Changed or Blocked</div>
+        <div class="step-desc">Check Kibana logs to see if the SID is being overridden by our platform or blocked by the carrier. Check <code>d.from</code> vs the original sender in the API request.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_mt','conf_uk_routing','conf_uk_sids_blk','kb_uk_features','conf_gsi_team','kb_error_codes'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ SID Blocked/Changed Investigation</h3>
+      <ul>
+        <li>Check <code>d.from</code> in <code>event_hub_all-mt</code> to see what SID was actually sent</li>
+        <li>For UK: check if SID is on the blocked generic SIDs list (BT Code of Conduct)</li>
+        <li>For countries requiring pre-registration: SID will be overridden if not registered</li>
+        <li>Check GCN Portal for country-specific SID requirements</li>
+        <li>For registered SIDs: verify routing rules are correctly set in Admin Dashboard</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_gsi_gcn','conf_gsi_how','conf_uk_routing'])}</div>
+  </div>`
+};
+
+STEPS['sid_gsi_tool_issue'] = {
+  title: 'Sender ID – GSI Tool Issues',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Issues with GSI Tool / GCN Portal</div>
+        <div class="step-desc">Common issues include: no access to Global Sender ID tab, country not available in dropdown, document upload errors.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_gsi_issues','conf_gsi_gcn','conf_gsi_form','kb_gsi_guide','kb_gsi_faq'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Common GSI Tool Issues</h3>
+      <ul>
+        <li><strong>No access to Global Sender ID tab:</strong> API key must be managed (have an AM assigned in AD)</li>
+        <li><strong>Country not in dropdown:</strong> Country may not support SID registration, or is hidden (China, Taiwan, Vietnam, India)</li>
+        <li><strong>Document upload error:</strong> Customer must upload a different version of the document</li>
+        <li><strong>General tool issues:</strong> Check Common Issues Confluence page or ask in #ask-gsi Slack channel</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['sid_australia'] = {
+  title: 'Sender ID – Australia ACMA',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Australia Sender ID Registration (ACMA Scam Code)</div>
+        <div class="step-desc">Under the ACMA Scam Code Act, all SMS traffic to Australia requires Sender ID registration with an LOA (Letter of Authorization). Generic SIDs are rejected. Traffic is blocked without registration.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_aus_sid','conf_gsi_team','conf_gsi_gcn','kb_gsi_guide'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Australia SID Registration</h3>
+      <ul>
+        <li>Customer must provide LOA (Letter of Authorization) for each Sender ID</li>
+        <li>Generic SIDs (Campaign, Election, Welcome, Marketing) are rejected</li>
+        <li>For numeric SIDs (LVN): must be Australia SMS-enabled number in international format (+61)</li>
+        <li>Managed customers: Support/AM creates PDO ticket → GSI team processes</li>
+        <li>Unmanaged customers: follow interim process, always tag AMs mark.smith and raj.shah</li>
+        <li>LOA collection is for ACMA compliance – Vonage does not populate LOAs on behalf of customers</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['sid_uk'] = {
+  title: 'Sender ID – UK BT/EE Registration',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">UK Sender ID Registration (BT/EE Trusted/General Lane)</div>
+        <div class="step-desc">BT/EE has introduced a traffic lane system. Trusted lane (banks/finance/healthcare) and General lane have different requirements. SIDs must represent the brand.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_uk_routing','conf_uk_sids_blk','kb_uk_features','conf_gsi_team','conf_gsi_gcn','conf_gsi_how'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ UK SID Registration</h3>
+      <ul>
+        <li>Trusted Lane: banks/finance/fintech, government, healthcare, delivery/logistics</li>
+        <li>General Lane: all other traffic – susceptible to SpamShield URL/content/SID rules</li>
+        <li>Generic SIDs (e.g. "Verify", "Alert") are NOT supported</li>
+        <li>International Numeric SIDs are NOT supported</li>
+        <li>Only correctly formatted 5-digit shortcodes are supported for numeric</li>
+        <li>Registration follows standard GSI process via GCN Portal</li>
+        <li>For unmanaged customers: contact Anum Rasheed or Dan Wright</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+// ══════════════════════════════════════════════════════════════
+// 10DLC / TFN
+// ══════════════════════════════════════════════════════════════
+STEPS['10dlc_start'] = {
+  title: '10DLC / TFN – Initial Triage',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Identify the 10DLC / TFN Issue Type</div>
+        <div class="step-desc">10DLC is mandatory for all A2P SMS from US local 10-digit numbers. TFN (Toll-Free Numbers) require separate verification. Determine the specific issue.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_rev','conf_10dlc_brand','kb_10dlc_guide','kb_10dlc_brand','kb_10dlc_camp','kb_10dlc_dash','kb_tfn_verify','conf_tfn_common'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn" onclick="navigate('10dlc_brand_reg')">
+        <div class="b-icon">🏢</div>
+        <div><div class="b-label">Brand registration issue</div><div class="b-desc">Brand rejected, unverified, or needs vetting</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('10dlc_campaign_rej')">
+        <div class="b-icon">📋</div>
+        <div><div class="b-label">Campaign registration rejected</div><div class="b-desc">Campaign rejected by Vonage, DCA, or carrier</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('10dlc_delivery_fail')">
+        <div class="b-icon">❌</div>
+        <div><div class="b-label">10DLC SMS delivery failure</div><div class="b-desc">Messages failing after registration</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('10dlc_tfn')">
+        <div class="b-icon">📞</div>
+        <div><div class="b-label">Toll-Free Number (TFN) issues</div><div class="b-desc">TFN verification or delivery problems</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('10dlc_throughput')">
+        <div class="b-icon">🚦</div>
+        <div><div class="b-label">10DLC throughput / rate limiting</div><div class="b-desc">Messages being throttled by carrier</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['10dlc_brand_reg'] = {
+  title: '10DLC – Brand Registration',
+  progress: 35,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">10DLC Brand Registration Issues</div>
+        <div class="step-desc">Brand registration is primarily self-serve via the Customer Dashboard. Check brand status in Sigma (Products → Brands & Campaigns). Common issues: EIN mismatch, email domain mismatch, DBA name not relatable to legal name.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_brand','kb_10dlc_brand','kb_10dlc_guide','kibana_10dlc','conf_10dlc_rev'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Brand Registration Checklist</h3>
+      <ul>
+        <li>EIN/Tax ID must be valid and match the legal company name</li>
+        <li>Email domain must match the brand's website domain (free domains like gmail.com may be rejected)</li>
+        <li>DBA name must be easily relatable to the legal company name</li>
+        <li>Business type must be correctly selected (SOLE_PROPRIETOR, PRIVATE_PROFIT, PUBLIC_PROFIT, NON_PROFIT, GOVERNMENT)</li>
+        <li>For brand unverification: check domain/email validation issues</li>
+        <li>Standard vetting costs ~$40/€40 and improves throughput limits</li>
+        <li>Check brand status in Sigma: <code>Products → Brands & Campaigns (10DLC)</code></li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_brand','kb_10dlc_brand','kibana_10dlc'])}</div>
+  </div>`
+};
+
+STEPS['10dlc_campaign_rej'] = {
+  title: '10DLC – Campaign Rejection',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">10DLC Campaign Registration Rejected</div>
+        <div class="step-desc">Campaigns are reviewed by Vonage, DCA, and carriers. Common rejection reasons: incomplete CTA disclosures, vague campaign description, missing opt-in proof, Privacy Policy missing non-sharing clause.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_rev','kb_10dlc_camp','kb_10dlc_dash','kb_10dlc_guide','conf_10dlc_brand'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Campaign Rejection – Common Fixes</h3>
+      <ul>
+        <li><strong>Campaign Description:</strong> Must be specific (who, what, where, expected volume) – minimum 40 characters</li>
+        <li><strong>Sample Messages:</strong> Must include brand name at start, opt-out instructions, minimum 2 samples</li>
+        <li><strong>CTA/Message Flow:</strong> Must include brand name, message frequency, pricing disclosure, HELP/STOP instructions, Privacy Policy link</li>
+        <li><strong>Opt-In:</strong> Must describe how subscribers consent to receive messages</li>
+        <li><strong>Privacy Policy:</strong> Must include non-sharing clause for mobile data</li>
+        <li><strong>STOP/HELP messages:</strong> Must include brand name and valid contact info</li>
+        <li>For expedite requests: open NU Jira ticket (Issue type: 10DLC Campaign Review) and post in #ask-api-10dlc</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_rev','kb_10dlc_camp'])}</div>
+  </div>`
+};
+
+STEPS['10dlc_delivery_fail'] = {
+  title: '10DLC – Delivery Failure',
+  progress: 55,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">10DLC SMS Delivery Failure After Registration</div>
+        <div class="step-desc">Check Kibana logs for the rejection reason. Common issues: number not linked to campaign, content mismatch with approved campaign, Error Code 39 (unverified TFN), Error Code 20 (Enforcer/DNO block).</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kibana_hub_mt','kibana_10dlc','conf_tfn_common','kb_error_codes','conf_10dlc_rev','kb_us_feat'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('10dlc_err39')">
+        <div class="b-icon">🔢</div>
+        <div><div class="b-label">Error Code 39 – Unverified TFN / Illegal sender</div><div class="b-desc">TFN not submitted for verification or not found in Zipwhip</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('10dlc_err20')">
+        <div class="b-icon">⛔</div>
+        <div><div class="b-label">Error Code 20 – BLOCKED_BY_ENFORCER / DNO prefix block</div><div class="b-desc">Fraud Defender prefix block list</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('10dlc_not_linked')">
+        <div class="b-icon">🔗</div>
+        <div><div class="b-label">Number not linked to campaign</div><div class="b-desc">10DLC number not associated with an approved campaign</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['10dlc_err39'] = {
+  title: '10DLC – Error Code 39',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Error Code 39 – Unverified TFN</div>
+        <div class="step-desc">The SMS platform validates that only messages from verified TFNs are forwarded to the provider. If the TFN has not been submitted for verification or is not found in the Zipwhip portal, the message is rejected.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_tfn_common','kb_tfn_verify','kb_us_feat','kb_error_codes'])}</div>
+    <div class="resolution error">
+      <h3>❌ Error Code 39 Resolution</h3>
+      <ul>
+        <li>Check if the TFN has been submitted for verification in the Customer Dashboard</li>
+        <li>Check Zipwhip portal to verify the TFN status</li>
+        <li>If not verified: customer must submit TFN for verification</li>
+        <li>Refer to the TFN Verification KB article and SMS Rejection Code 39 Confluence runbook</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_tfn_common','kb_tfn_verify'])}</div>
+  </div>`
+};
+
+STEPS['10dlc_err20'] = {
+  title: '10DLC – Error Code 20 (DNO Block)',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Error Code 20 – Enforcer DNO Prefix Block</div>
+        <div class="step-desc">The message is blocked by Fraud Defender due to a DNO (Do Not Originate) prefix block list. Check the TFN DNO Blocking Runbook.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_tfn_common','conf_spam_logic','kibana_enforcer','kb_error_codes'])}</div>
+    <div class="resolution error">
+      <h3>❌ DNO Block Resolution</h3>
+      <ul>
+        <li>Check Kibana for <code>d.reason = Enforcer reject due to prefix block list</code></li>
+        <li>Follow the TFN DNO Blocking Runbook in Confluence</li>
+        <li>Raise a FRAUDOPS JIRA ticket with the affected TFN(s), API key, and message samples</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['10dlc_not_linked'] = {
+  title: '10DLC – Number Not Linked to Campaign',
+  progress: 70,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">10DLC Number Not Linked to Campaign</div>
+        <div class="step-desc">A 10DLC number is only considered a "10DLC number" once it is successfully linked to an approved Campaign. One number can only be linked to one campaign at a time.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_rev','kb_10dlc_camp','kb_10dlc_dash','kibana_10dlc'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ Number Linking Resolution</h3>
+      <ul>
+        <li>Check campaign status in Sigma: <code>Products → Brands & Campaigns (10DLC)</code></li>
+        <li>Campaign must be in "active" status before numbers can be linked</li>
+        <li>One number can only be linked to one campaign at a time</li>
+        <li>If running multiple campaigns: provision separate numbers for each</li>
+        <li>Check 10DLC Number "Linked" Status Log in Kibana</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kibana_10dlc'])}</div>
+  </div>`
+};
+
+STEPS['10dlc_tfn'] = {
+  title: '10DLC – TFN Issues',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Toll-Free Number (TFN) Issues</div>
+        <div class="step-desc">TFN issues include: unverified TFN, delivery failures, DNO blocking, or landline/fixed number rejections. Check the TFN Common Troubleshooting Confluence page.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_tfn_common','kb_tfn_verify','kb_us_feat','kb_error_codes','kibana_hub_mt'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ TFN Troubleshooting</h3>
+      <ul>
+        <li><strong>Error 39:</strong> TFN not verified – submit for verification via Dashboard</li>
+        <li><strong>Error 20:</strong> DNO prefix block – follow TFN DNO Blocking Runbook</li>
+        <li><strong>Error 99:</strong> Blocked/suspended by Fraud team – raise FRAUDOPS JIRA</li>
+        <li><strong>Landline/Fixed:</strong> Expected failure – advise customer this is by design</li>
+        <li><strong>Carrier rejection (Error 1160):</strong> TFN reaches carrier but rejected – check Troubleshooting Unverified TFN SMS Failures runbook</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_tfn_common','kb_tfn_verify'])}</div>
+  </div>`
+};
+
+STEPS['10dlc_throughput'] = {
+  title: '10DLC – Throughput Issues',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">10DLC Throughput / Rate Limiting</div>
+        <div class="step-desc">10DLC throughput is allocated based on brand risk level and campaign use case. T-Mobile uses daily quotas per EIN. AT&T categorizes campaigns into message classes (A-F) with different TPM limits.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_tput','conf_10dlc_rev','conf_10dlc_brand','kb_10dlc_guide'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ 10DLC Throughput</h3>
+      <ul>
+        <li>Throughput is based on brand trust score and campaign use case</li>
+        <li>T-Mobile: daily quota shared across all campaigns under the same EIN</li>
+        <li>AT&T: message classes A-F with different TPM limits (Class A: 4,500 SMS TPM for vetting score 75-100)</li>
+        <li>To increase throughput: submit brand for external vetting (~$40/€40)</li>
+        <li>For very high throughput: request manual exception via #ask-api-10dlc</li>
+        <li>For Opt-Out Assist: submit NU Jira ticket (Issue type: 10DLC Operations)</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_10dlc_tput','conf_10dlc_rev'])}</div>
+  </div>`
+};
+
+// ══════════════════════════════════════════════════════════════
+// CONFIGURATION & SMPP
+// ══════════════════════════════════════════════════════════════
+STEPS['config_start'] = {
+  title: 'Configuration & SMPP – Initial Triage',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Identify the Configuration Issue</div>
+        <div class="step-desc">Determine whether the issue is related to SMPP setup, TPS/throughput, account capabilities, or other configuration settings.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_users_ad','conf_smpp_enable','conf_smpp_bind','conf_tps_handle','conf_vtc','conf_sms_home'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn" onclick="navigate('config_smpp_enable')">
+        <div class="b-icon">📡</div>
+        <div><div class="b-label">Enable / configure SMPP for a customer</div><div class="b-desc">New SMPP setup or SMPP configuration changes</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('config_smpp_bind_issue')">
+        <div class="b-icon">🔌</div>
+        <div><div class="b-label">SMPP bind issues (can't connect / bind failing)</div><div class="b-desc">Customer unable to establish SMPP bind</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('config_tps')">
+        <div class="b-icon">🚦</div>
+        <div><div class="b-label">TPS / throughput increase request</div><div class="b-desc">Customer needs higher sending rate</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('config_capability')">
+        <div class="b-icon">⚙️</div>
+        <div><div class="b-label">Account capability / feature request</div><div class="b-desc">Enable/disable specific SMS capabilities</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('config_encoding')">
+        <div class="b-icon">🔤</div>
+        <div><div class="b-label">SMS encoding / corrupted message content</div><div class="b-desc">Message content garbled or incorrectly encoded</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['config_smpp_enable'] = {
+  title: 'Config – Enable SMPP',
+  progress: 35,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Enabling SMPP for a Customer</div>
+        <div class="step-desc">SMPP should be discouraged for new clients (use macro: Messaging > SMPP Discouraging). If the customer is a good client with decent traffic, proceed with enabling. All new SMPP accounts are automatically on SMPP-FE.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_smpp_enable','conf_smpp_bind','conf_smpp_tps','conf_users_ad','conf_smpp_hidden'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ SMPP Enable Steps</h3>
+      <ul>
+        <li>Admin Dashboard → User → Edit Account</li>
+        <li>HTTP Forwarding: <strong>Disable</strong></li>
+        <li>SMPP: <strong>Enable</strong></li>
+        <li>ZONE: Set based on customer's server location (atmos-ap-*, atmos-eu-*, atmos-us-*)</li>
+        <li>All new SMPP accounts are automatically on SMPP-FE (no need to add sms-use-smpp-fe capability)</li>
+        <li>Reply to customer with SMPP endpoint info using macro "SMPP Enable For New SMPP Endpoints"</li>
+        <li>Recommend customer connect to the SMPP endpoint closest to their location</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_smpp_enable','conf_smpp_tps'])}</div>
+  </div>`
+};
+
+STEPS['config_smpp_bind_issue'] = {
+  title: 'Config – SMPP Bind Issues',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">SMPP Bind Issues</div>
+        <div class="step-desc">Common bind issues: incorrect credentials/password, IP not whitelisted, account banned, too many binds, or connecting to wrong endpoint. Check bind/unbind history log in Kibana.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_smpp_bind','conf_smpp_bind_inc','kibana_smpp_bind','conf_smpp_enable','conf_users_ad'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn no" onclick="navigate('config_smpp_creds')">
+        <div class="b-icon">🔐</div>
+        <div><div class="b-label">Incorrect credentials / IP not whitelisted</div><div class="b-desc">Authentication failure on bind</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('config_smpp_endpoint')">
+        <div class="b-icon">🌐</div>
+        <div><div class="b-label">Submit response delay / timeout</div><div class="b-desc">Customer connecting to wrong or distant endpoint</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('config_smpp_bind_increase')">
+        <div class="b-icon">➕</div>
+        <div><div class="b-label">Need to increase max binds</div><div class="b-desc">Customer needs more SMPP bind connections</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['config_smpp_creds'] = {
+  title: 'Config – SMPP Credentials Issue',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">SMPP Authentication / Credentials Issue</div>
+        <div class="step-desc">Check if the API key and secret are correct. Check if the customer's IP is whitelisted. Check account status (Active/Suspended).</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_users_ad','conf_smpp_enable','kibana_smpp_bind'])}</div>
+    <div class="resolution error">
+      <h3>❌ SMPP Auth Resolution</h3>
+      <ul>
+        <li>Verify API key and secret in Admin Dashboard</li>
+        <li>Check "Allowed Source IPs" field in Admin Dashboard – customer's IP must be listed</li>
+        <li>Check account status (Active/Suspended/New)</li>
+        <li>Check Max Binds setting in Admin Dashboard</li>
+        <li>Check bind/unbind history in Kibana SMPP bind log</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['config_smpp_endpoint'] = {
+  title: 'Config – SMPP Endpoint / Latency',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">SMPP Endpoint Selection / Submit Latency</div>
+        <div class="step-desc">Customers should connect to the SMPP endpoint closest to their server location to minimize latency. New endpoints: smpp-ap.vonage.com, smpp-eu.vonage.com, smpp-us.vonage.com.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_smpp_bind','conf_smpp_tps','conf_smpp_enable'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ SMPP Endpoint Guidance</h3>
+      <ul>
+        <li>APAC: smpp-ap.vonage.com, smpp-ap-1.vonage.com, smpp-ap-2.vonage.com</li>
+        <li>EU: smpp-eu.vonage.com, smpp-eu-1.vonage.com, smpp-eu-2.vonage.com</li>
+        <li>US: smpp-us.vonage.com, smpp-us-1.vonage.com, smpp-us-2.vonage.com</li>
+        <li>Customers can connect to any endpoint but should use the closest for best performance</li>
+        <li>For SMPP-FE: TPS is per region (max 2x defined TPS with 2 binds to different servers)</li>
+        <li>For multiple regions: configure SMPP system accordingly</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_smpp_tps'])}</div>
+  </div>`
+};
+
+STEPS['config_smpp_bind_increase'] = {
+  title: 'Config – SMPP Bind Increase',
+  progress: 65,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">SMPP Bind Increase Request</div>
+        <div class="step-desc">Bind increase requests depend on whether the customer is managed/unmanaged and which SMPP domain they use (.nexmo.com legacy or .vonage.com FE).</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_smpp_bind_inc','conf_smpp_tps','conf_users_ad'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Bind Increase Process</h3>
+      <ul>
+        <li><strong>Unmanaged customers:</strong> Vonage discourages SMPP for unmanaged customers</li>
+        <li><strong>.nexmo.com (legacy):</strong> Support can increase max binds directly in AD for managed customers</li>
+        <li><strong>.vonage.com (SMPP-FE):</strong> For high volume or large bind increase (&gt;4): consult SMS Engineering team via #sms-eng-support</li>
+        <li>For other circumstances: Support can increase bind max number or TPS in AD directly</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+STEPS['config_tps'] = {
+  title: 'Config – TPS Increase',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">TPS / Throughput Increase Request</div>
+        <div class="step-desc">TPS increases beyond the default 30 TPS are reserved for managed customers and must go through the PDO team. Support should NOT make throughput changes directly as it can impact downstream route capacity.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_tps_handle','conf_vtc','conf_users_ad','conf_smpp_tps'])}</div>
+    <div class="resolution warning">
+      <h3>⚠️ TPS Increase Process</h3>
+      <ul>
+        <li>TPS increases are reserved for managed customers only</li>
+        <li>Must be processed through the PDO team (not Support directly)</li>
+        <li>For burst traffic needs: consider Vonage Traffic Control (VTC) instead</li>
+        <li>VTC allows high input rate with controlled dequeuing to suppliers</li>
+        <li>VTC requires: <code>sms-accepted-throughput-control-v2</code> tag under <code>sms-features</code> capability</li>
+        <li>For SMPP TPS: see SMPP Throughput Calculation article for per-endpoint TPS calculation</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_tps_handle','conf_vtc','conf_smpp_tps'])}</div>
+  </div>`
+};
+
+STEPS['config_capability'] = {
+  title: 'Config – Account Capabilities',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Account Capability / Feature Requests</div>
+        <div class="step-desc">Account capabilities are additional features that can be enabled for specific accounts. Some are high-risk and require careful consideration. Check the Users Guide in Admin Dashboard for the full list.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_users_ad','conf_smpp_hidden','conf_scts'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Common Capability Requests</h3>
+      <ul>
+        <li><strong>bypass-global-mt-spam-filter:</strong> High Risk – bypass spam keyword filters</li>
+        <li><strong>auto-convert-to-unicode:</strong> Detect non-GSM characters and force unicode encoding</li>
+        <li><strong>smpp-dlr-timestamp-as-scts-in-dlr:</strong> Use internal DLR timestamp for SCTS (SMPP only)</li>
+        <li><strong>force-srr:</strong> Force SRR=17 (return all DLRs) for SMPP customers</li>
+        <li><strong>dlr-any-systype:</strong> Deliver DLRs to any SMPP bind regardless of system-type</li>
+        <li><strong>sms-features + callback-gateway:</strong> Migrate account to new Callback Gateway</li>
+        <li>For any capability change: open a support ticket with reason and customer use case</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_users_ad','conf_smpp_hidden'])}</div>
+  </div>`
+};
+
+STEPS['config_encoding'] = {
+  title: 'Config – SMS Encoding / Corrupted Content',
+  progress: 45,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">SMS Encoding / Corrupted Message Content</div>
+        <div class="step-desc">Message content is garbled or incorrectly encoded. Check the SMPP PDU logs to verify what was actually sent to the supplier. Use PDU decoder tools to verify the message body.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_corrupt_sms','conf_smpp_pdu_mt','conf_smpp_pdu_mo','conf_users_ad','conf_smpp_hidden'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Encoding Troubleshooting</h3>
+      <ul>
+        <li>Check SMPP PDU logs via #ask-sms-con-ops (within 2-3 days of the issue)</li>
+        <li>Use PDU decoder: <a href="https://www.sysop.fr/smpp-decoder/" target="_blank">sysop.fr/smpp-decoder</a> or <a href="https://www.majoron.com/project/smpp/cpp/online_smpp_decoder_service" target="_blank">majoron.com</a></li>
+        <li>Check DCS (Data Coding Scheme) value in the PDU</li>
+        <li>For non-GSM characters: enable <code>auto-convert-to-unicode</code> capability</li>
+        <li>For SMPP: check the Encoding setting in Admin Dashboard (default encoding for DCS=0)</li>
+        <li>If content is correct on our side: escalate to supplier to investigate garbling</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['conf_corrupt_sms','conf_smpp_pdu_mt'])}</div>
+  </div>`
+};
+
+// ══════════════════════════════════════════════════════════════
+// GENERAL INQUIRY
+// ══════════════════════════════════════════════════════════════
+STEPS['inquiry_start'] = {
+  title: 'General Inquiry',
+  progress: 15,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">General SMS Inquiry</div>
+        <div class="step-desc">Select the type of inquiry to find the relevant documentation and resources.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['dev_sms_api','conf_sms_home','kb_troubleshoot','kb_error_codes','dev_dlr_guide'])}</div>
+    <div class="branch-group">
+      <div class="branch-btn" onclick="navigate('inquiry_error_codes')">
+        <div class="b-icon">🔢</div>
+        <div><div class="b-label">SMS error codes / DLR error codes</div><div class="b-desc">Understanding delivery receipt error codes</div></div>
+      </div>
+      <div class="branch-btn warn" onclick="navigate('inquiry_dlr_guide')">
+        <div class="b-icon">🧾</div>
+        <div><div class="b-label">How DLRs work / DLR guide</div><div class="b-desc">Understanding delivery receipts</div></div>
+      </div>
+      <div class="branch-btn" onclick="navigate('inquiry_investigate')">
+        <div class="b-icon">🔍</div>
+        <div><div class="b-label">How Vonage investigates SMS delivery problems</div><div class="b-desc">Support investigation process</div></div>
+      </div>
+      <div class="branch-btn no" onclick="navigate('inquiry_branded_text')">
+        <div class="b-icon">📱</div>
+        <div><div class="b-label">Branded Text (SMS converted to RCS)</div><div class="b-desc">SMS-to-RCS conversion feature</div></div>
+      </div>
+    </div>
+  </div>`
+};
+
+STEPS['inquiry_error_codes'] = {
+  title: 'Inquiry – Error Codes',
+  progress: 50,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">SMS DLR Error Codes Reference</div>
+        <div class="step-desc">All DLRs with a non-zero error code indicate failed delivery. The <code>err-code</code> field provides more detail. Key codes: 0=Delivered, 1=Unknown, 2=Absent Temp, 3=Absent Permanent, 6=Anti-Spam, 99=General Error.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kb_error_codes','dev_sms_errors','dev_dlr_guide','kb_troubleshoot','conf_supplier_ec'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Key Error Codes</h3>
+      <ul>
+        <li><strong>0:</strong> Delivered successfully</li>
+        <li><strong>1:</strong> Unknown – no cause determined</li>
+        <li><strong>2:</strong> Absent Subscriber Temporary – retry, handset unavailable</li>
+        <li><strong>3:</strong> Absent Subscriber Permanent – number no longer active</li>
+        <li><strong>6:</strong> Anti-Spam Rejection – blocked by carrier spam filter</li>
+        <li><strong>11:</strong> Unroutable – no suitable route found</li>
+        <li><strong>50-54:</strong> DLT regulation errors (India)</li>
+        <li><strong>99:</strong> General Error – typically route error or spam filter (SMS-FE)</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kb_error_codes','conf_supplier_ec'])}</div>
+  </div>`
+};
+
+STEPS['inquiry_dlr_guide'] = {
+  title: 'Inquiry – DLR Guide',
+  progress: 50,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Understanding Delivery Receipts (DLRs)</div>
+        <div class="step-desc">DLRs are asynchronous callbacks that inform you of the final delivery status of your SMS. They are delivered to your webhook URL. Not all countries/networks support reliable DLRs.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['dev_dlr_guide','kb_error_codes','conf_dlr_miss','conf_scts','kb_temp_absent','kb_troubleshoot'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ DLR Key Facts</h3>
+      <ul>
+        <li>DLRs are delivered to your webhook URL (HTTP URL DLR Post in account settings)</li>
+        <li>Some countries (Latin America, US/Canada LVN) don't support reliable DLRs</li>
+        <li>ACCEPTD status = carrier accepted, in retry scheme (not final)</li>
+        <li>DELIVRD status = successfully delivered to handset</li>
+        <li>After 72 hours without final DLR: message expires with Error Code 2</li>
+        <li>SCTS timestamp may be in local timezone – use <code>message-timestamp</code> for reliable UTC time</li>
+        <li>For SMPP: DLRs delivered round-robin to any available Receiver/Transceiver bind</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['dev_dlr_guide','conf_dlr_miss','conf_scts'])}</div>
+  </div>`
+};
+
+STEPS['inquiry_investigate'] = {
+  title: 'Inquiry – How Vonage Investigates',
+  progress: 50,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">How Vonage Investigates SMS Delivery Problems</div>
+        <div class="step-desc">Vonage has extensive monitoring for SMS deliverability. When a ticket is raised, Support investigates through multiple steps. For supplier escalation, multiple examples within 48 hours are required.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['kb_investigate','kb_troubleshoot','kb_error_codes','conf_sms_home'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Investigation Process</h3>
+      <ul>
+        <li>Validation of the message request (API key, parameters)</li>
+        <li>Review of error code in the SMS delivery receipt</li>
+        <li>Comparison with supported features in the relevant country</li>
+        <li>Analysis of delivery statistics for the route used</li>
+        <li>Review of overall performance indicators towards the destination network</li>
+        <li>For supplier escalation: need multiple numbers facing problems in the last 48 hours</li>
+        <li>Single number issues are usually handset-related (most common scenario)</li>
+      </ul>
+    </div>
+    <div class="article-links">${al(['kb_investigate','kb_troubleshoot'])}</div>
+  </div>`
+};
+
+STEPS['inquiry_branded_text'] = {
+  title: 'Inquiry – Branded Text (SMS→RCS)',
+  progress: 50,
+  html: `
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Branded Text – SMS Converted to RCS</div>
+        <div class="step-desc">Branded Text is SMS converted to RCS. The customer sends via standard SMS API, and Vonage converts it to an RCS message. Identified by <code>d.gw = messages-api-xx</code> in SMS MT log.</div>
+      </div>
+    </div>
+    <div class="article-links">${al(['conf_branded_txt','kibana_hub_mt','conf_sms_home'])}</div>
+    <div class="resolution info">
+      <h3>ℹ️ Branded Text Key Facts</h3>
+      <ul>
+        <li>Customer must have an RCS Agent with a specific SMS Sender ID mapped to it</li>
+        <li>Mapping is set up via Sigma: <code>vcp_config_create_branded_text_config</code></li>
+        <li>IMPORTANT: Do NOT link the RCS external account to any Application for Branded Text to work</li>
+        <li>In SMS MT log: <code>d.gw = messages-api-eu</code> indicates SMS was routed to Messages API as RCS</li>
+        <li>In Messages API log: <code>d.productPath = "sms-api,messages-api"</code></li>
+        <li>Setup is usually done by the CSM team – Support should check with AM/CSM before making changes</li>
+      </ul>
+    </div>
+  </div>`
+};
+
+// ─────────────────────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────────────────────
+goHome();
+</script>
+</body>
+</html>
